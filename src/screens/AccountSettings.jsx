@@ -1,0 +1,373 @@
+import { useState } from 'react';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Avatar from '@mui/material/Avatar';
+import IconButton from '@mui/material/IconButton';
+import TextField from '@mui/material/TextField';
+import Grid from '@mui/material/Grid';
+import Button from '@mui/material/Button';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import ToggleButton from '@mui/material/ToggleButton';
+import FormLabel from '@mui/material/FormLabel';
+import RadioGroup from '@mui/material/RadioGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Radio from '@mui/material/Radio';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemText from '@mui/material/ListItemText';
+import Switch from '@mui/material/Switch';
+import Divider from '@mui/material/Divider';
+import Accordion from '@mui/material/Accordion';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import Snackbar from '@mui/material/Snackbar';
+import Alert from '@mui/material/Alert';
+import Stack from '@mui/material/Stack';
+import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import LightModeIcon from '@mui/icons-material/LightMode';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
+import SettingsBrightnessIcon from '@mui/icons-material/SettingsBrightness';
+import SecurityIcon from '@mui/icons-material/Security';
+import LogoutIcon from '@mui/icons-material/Logout';
+import SaveIcon from '@mui/icons-material/Save';
+
+export default function AccountSettings() {
+  // 1. Personal Info state
+  const [personalInfo, setPersonalInfo] = useState({
+    fullName: 'Jane Doe',
+    email: 'jane@wusl.ac.lk',
+    phone: '+94 77 123 4567',
+  });
+
+  // 2. Theme state
+  const [themeMode, setThemeMode] = useState('light');
+  const [contrastOption, setContrastOption] = useState('standard');
+
+  // 3. Notification Toggles state
+  const [notifications, setNotifications] = useState({
+    inAppAlerts: true,
+    emailUpdates: true,
+    recruitmentNotifs: false,
+    societyBroadcasts: true,
+  });
+
+  // 4. Password / Security state
+  const [passwords, setPasswords] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+
+  const [snackOpen, setSnackOpen] = useState(false);
+  const [snackMsg, setSnackMsg] = useState('');
+
+  const showFeedback = (msg) => {
+    setSnackMsg(msg);
+    setSnackOpen(true);
+  };
+
+  const handleSavePersonalInfo = (e) => {
+    e.preventDefault();
+    showFeedback('Personal information updated successfully!');
+  };
+
+  const handleSavePassword = (e) => {
+    e.preventDefault();
+    if (passwords.newPassword !== passwords.confirmPassword) {
+      showFeedback('Error: New password and confirmation do not match!');
+      return;
+    }
+    showFeedback('Password changed successfully!');
+    setPasswords({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  };
+
+  const handleToggleNotif = (key) => {
+    setNotifications(prev => ({ ...prev, [key]: !prev[key] }));
+    showFeedback('Notification preferences updated!');
+  };
+
+  return (
+    <Box>
+      {/* Page Title */}
+      <Typography variant="h5" fontWeight="bold" gutterBottom>
+        Account Settings
+      </Typography>
+      <Typography variant="body2" color="text.secondary" mb={3}>
+        Customize your profile details, site appearance, notification filters, and account security.
+      </Typography>
+
+      {/* ── 1. Personal Information Editor ─────────────────────────────────── */}
+      <Card variant="outlined" sx={{ mb: 3 }}>
+        <CardContent sx={{ p: 3 }}>
+          <Typography variant="h6" fontWeight="bold" gutterBottom>
+            Personal Information
+          </Typography>
+          <Typography variant="body2" color="text.secondary" mb={3}>
+            Update your profile photo, email address, and contact number.
+          </Typography>
+
+          <form onSubmit={handleSavePersonalInfo}>
+            <Grid container spacing={3} alignItems="center">
+              <Grid item xs={12} sm={3} display="flex" justifyContent="center">
+                <Box sx={{ position: 'relative' }}>
+                  <Avatar sx={{ width: 96, height: 96, bgcolor: 'primary.main', fontSize: 36, fontWeight: 'bold' }}>
+                    JD
+                  </Avatar>
+                  <IconButton
+                    color="primary"
+                    aria-label="upload picture"
+                    component="label"
+                    sx={{
+                      position: 'absolute',
+                      bottom: 0,
+                      right: 0,
+                      bgcolor: 'background.paper',
+                      boxShadow: 2,
+                      '&:hover': { bgcolor: 'action.hover' },
+                    }}
+                  >
+                    <input hidden accept="image/*" type="file" />
+                    <PhotoCameraIcon fontSize="small" />
+                  </IconButton>
+                </Box>
+              </Grid>
+
+              <Grid item xs={12} sm={9}>
+                <Stack spacing={2}>
+                  <TextField
+                    label="Full Name"
+                    value={personalInfo.fullName}
+                    onChange={e => setPersonalInfo({ ...personalInfo, fullName: e.target.value })}
+                    fullWidth
+                    size="small"
+                  />
+                  <TextField
+                    label="University Email"
+                    value={personalInfo.email}
+                    onChange={e => setPersonalInfo({ ...personalInfo, email: e.target.value })}
+                    fullWidth
+                    size="small"
+                  />
+                  <TextField
+                    label="Mobile Phone Number"
+                    value={personalInfo.phone}
+                    onChange={e => setPersonalInfo({ ...personalInfo, phone: e.target.value })}
+                    fullWidth
+                    size="small"
+                  />
+                  <Box display="flex" justifyContent="flex-end">
+                    <Button type="submit" variant="contained" startIcon={<SaveIcon />}>
+                      Save Info
+                    </Button>
+                  </Box>
+                </Stack>
+              </Grid>
+            </Grid>
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* ── 2. Theme & Appearance Controls ────────────────────────────────── */}
+      <Card variant="outlined" sx={{ mb: 3 }}>
+        <CardContent sx={{ p: 3 }}>
+          <Typography variant="h6" fontWeight="bold" gutterBottom>
+            Site Theme & Appearance Controls
+          </Typography>
+          <Typography variant="body2" color="text.secondary" mb={3}>
+            Select your preferred display theme and contrast settings.
+          </Typography>
+
+          <Stack spacing={3}>
+            <Box>
+              <FormLabel component="legend" sx={{ fontWeight: 'bold', mb: 1 }}>
+                Theme Mode
+              </FormLabel>
+              <ToggleButtonGroup
+                value={themeMode}
+                exclusive
+                onChange={(e, val) => val && setThemeMode(val)}
+                color="primary"
+                size="small"
+              >
+                <ToggleButton value="light">
+                  <LightModeIcon sx={{ mr: 1 }} /> Light Mode
+                </ToggleButton>
+                <ToggleButton value="dark">
+                  <DarkModeIcon sx={{ mr: 1 }} /> Dark Mode
+                </ToggleButton>
+                <ToggleButton value="system">
+                  <SettingsBrightnessIcon sx={{ mr: 1 }} /> System Default
+                </ToggleButton>
+              </ToggleButtonGroup>
+            </Box>
+
+            <Box>
+              <FormLabel component="legend" sx={{ fontWeight: 'bold', mb: 1 }}>
+                Contrast Settings
+              </FormLabel>
+              <RadioGroup
+                row
+                value={contrastOption}
+                onChange={e => setContrastOption(e.target.value)}
+              >
+                <FormControlLabel value="standard" control={<Radio size="small" />} label="Standard" />
+                <FormControlLabel value="high" control={<Radio size="small" />} label="High Contrast" />
+              </RadioGroup>
+            </Box>
+          </Stack>
+        </CardContent>
+      </Card>
+
+      {/* ── 3. Notification Preferences ────────────────────────────────────── */}
+      <Card variant="outlined" sx={{ mb: 3 }}>
+        <CardContent sx={{ p: 3 }}>
+          <Typography variant="h6" fontWeight="bold" gutterBottom>
+            Notification Preferences
+          </Typography>
+          <Typography variant="body2" color="text.secondary" mb={2}>
+            Manage how you receive updates and campus broadcasts.
+          </Typography>
+
+          <List disablePadding>
+            <ListItem sx={{ px: 0 }}>
+              <ListItemText
+                primary="In-App Alerts"
+                secondary="Receive real-time notifications for society updates and event reminders."
+              />
+              <Switch
+                edge="end"
+                checked={notifications.inAppAlerts}
+                onChange={() => handleToggleNotif('inAppAlerts')}
+              />
+            </ListItem>
+            <Divider />
+
+            <ListItem sx={{ px: 0 }}>
+              <ListItemText
+                primary="Email Updates"
+                secondary="Receive daily or weekly summary digests of upcoming hackathons and workshops."
+              />
+              <Switch
+                edge="end"
+                checked={notifications.emailUpdates}
+                onChange={() => handleToggleNotif('emailUpdates')}
+              />
+            </ListItem>
+            <Divider />
+
+            <ListItem sx={{ px: 0 }}>
+              <ListItemText
+                primary="Society Recruitment Notifications"
+                secondary="Get notified when societies open Executive or Organizing Committee recruitment drives."
+              />
+              <Switch
+                edge="end"
+                checked={notifications.recruitmentNotifs}
+                onChange={() => handleToggleNotif('recruitmentNotifs')}
+              />
+            </ListItem>
+            <Divider />
+
+            <ListItem sx={{ px: 0 }}>
+              <ListItemText
+                primary="Society Broadcasts"
+                secondary="Allow society admins to send important announcements directly to your Smart Feed."
+              />
+              <Switch
+                edge="end"
+                checked={notifications.societyBroadcasts}
+                onChange={() => handleToggleNotif('societyBroadcasts')}
+              />
+            </ListItem>
+          </List>
+        </CardContent>
+      </Card>
+
+      {/* ── 4. Account Security ────────────────────────────────────────────── */}
+      <Card variant="outlined" sx={{ mb: 3 }}>
+        <CardContent sx={{ p: 3 }}>
+          <Typography variant="h6" fontWeight="bold" gutterBottom>
+            Account Security & Sessions
+          </Typography>
+
+          <Accordion variant="outlined" sx={{ mt: 2 }}>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+              <Stack direction="row" alignItems="center" spacing={1}>
+                <SecurityIcon color="primary" fontSize="small" />
+                <Typography fontWeight="medium">Password Modification Tools</Typography>
+              </Stack>
+            </AccordionSummary>
+            <AccordionDetails>
+              <form onSubmit={handleSavePassword}>
+                <Stack spacing={2} sx={{ maxWidth: 400 }}>
+                  <TextField
+                    label="Current Password"
+                    type="password"
+                    size="small"
+                    value={passwords.currentPassword}
+                    onChange={e => setPasswords({ ...passwords, currentPassword: e.target.value })}
+                    required
+                  />
+                  <TextField
+                    label="New Password"
+                    type="password"
+                    size="small"
+                    value={passwords.newPassword}
+                    onChange={e => setPasswords({ ...passwords, newPassword: e.target.value })}
+                    required
+                  />
+                  <TextField
+                    label="Confirm New Password"
+                    type="password"
+                    size="small"
+                    value={passwords.confirmPassword}
+                    onChange={e => setPasswords({ ...passwords, confirmPassword: e.target.value })}
+                    required
+                  />
+                  <Button type="submit" variant="contained" color="primary">
+                    Update Password
+                  </Button>
+                </Stack>
+              </form>
+            </AccordionDetails>
+          </Accordion>
+
+          <Accordion variant="outlined" sx={{ mt: 1 }}>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+              <Typography fontWeight="medium">Active Sessions Manager</Typography>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Typography variant="body2" color="text.secondary" mb={1}>
+                Current Active Session: <strong>Chrome on Linux (This Device)</strong> — Wayamba University IP
+              </Typography>
+              <Button size="small" variant="outlined" color="warning">
+                Terminate Other Sessions
+              </Button>
+            </AccordionDetails>
+          </Accordion>
+
+          <Box mt={3} pt={2} sx={{ borderTop: 1, borderColor: 'divider' }}>
+            <Button variant="outlined" color="error" startIcon={<LogoutIcon />}>
+              Secure Account Logout
+            </Button>
+          </Box>
+        </CardContent>
+      </Card>
+
+      {/* Snackbar feedback */}
+      <Snackbar
+        open={snackOpen}
+        autoHideDuration={3000}
+        onClose={() => setSnackOpen(false)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert severity="info" onClose={() => setSnackOpen(false)}>
+          {snackMsg}
+        </Alert>
+      </Snackbar>
+    </Box>
+  );
+}
