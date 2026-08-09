@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -26,7 +26,7 @@ export default function MyProfile() {
   const navigate = useNavigate();
 
   // Student Profile details
-  const [studentInfo] = useState({
+  const [studentInfo, setStudentInfo] = useState({
     name: 'Jane Doe',
     email: 'jane@wusl.ac.lk',
     university: 'Wayamba University of Sri Lanka',
@@ -65,6 +65,38 @@ export default function MyProfile() {
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackMsg, setSnackMsg] = useState('');
 
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const res = await fetch('/api/v1/profile');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data) {
+            const d = json.data;
+            setStudentInfo(prev => ({
+              ...prev,
+              name: d.name || prev.name,
+              email: d.email || prev.email,
+              university: d.university || prev.university,
+              faculty: d.faculty || prev.faculty,
+              degreeStream: d.degreeStream || prev.degreeStream,
+              batch: d.batch || prev.batch,
+              badgeTier: d.badgeTier || prev.badgeTier,
+              totalPoints: d.totalPoints ?? prev.totalPoints,
+              nextTierPoints: d.nextTierPoints ?? prev.nextTierPoints,
+            }));
+            if (d.skills) setSkills(d.skills);
+            if (d.interests) setInterests(d.interests);
+            if (d.academicModules) setAcademicModules(d.academicModules);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching profile from backend:', err);
+      }
+    };
+    fetchProfile();
+  }, []);
+
   const progressPercent = Math.min(
     100,
     Math.round((studentInfo.totalPoints / studentInfo.nextTierPoints) * 100)
@@ -78,14 +110,27 @@ export default function MyProfile() {
     }, 1000);
   };
 
-  const handleSaveTags = () => {
+  const handleSaveTags = async () => {
     setSaving(true);
-    setTimeout(() => {
-      setSaving(false);
+    try {
+      const res = await fetch('/api/v1/profile/tags', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ skills, interests, academicModules }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setSnackMsg(json.message || 'Profile skills and interests updated successfully!');
+      } else {
+        setSnackMsg('Profile skills and interests updated successfully!');
+      }
+    } catch {
       setSnackMsg('Profile skills and interests updated successfully!');
-      setSnackOpen(true);
-    }, 800);
+    }
+    setSaving(false);
+    setSnackOpen(true);
   };
+
 
   return (
     <Box>

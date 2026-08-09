@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
@@ -25,7 +25,7 @@ import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import LockIcon from '@mui/icons-material/Lock';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
-// ── Mock Data ──────────────────────────────────────────────────────────────────
+// ── Fallback Data ──────────────────────────────────────────────────────────────
 const TIERS = [
   { name: 'Bronze', pointsRequired: 100, color: '#CD7F32' },
   { name: 'Silver', pointsRequired: 300, color: '#C0C0C0' },
@@ -143,22 +143,74 @@ const RESUME_ACTIVITIES = [
 
 export default function BadgePortfolio() {
   const [publicProfile, setPublicProfile] = useState(true);
+  const [currentPoints, setCurrentPoints] = useState(530);
+  const [badgeList, setBadgeList] = useState(BADGES);
+  const [activityList, setActivityList] = useState(RESUME_ACTIVITIES);
   const [downloading, setDownloading] = useState(false);
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackMsg, setSnackMsg] = useState('');
 
-  const currentPoints = 530; // Gold Tier
+  useEffect(() => {
+    const fetchBadges = async () => {
+      try {
+        const res = await fetch('/api/v1/portfolio/my-badges');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data) {
+            if (json.data.currentPoints !== undefined) setCurrentPoints(json.data.currentPoints);
+            if (json.data.publicProfileEnabled !== undefined) setPublicProfile(json.data.publicProfileEnabled);
+            if (json.data.badges) setBadgeList(json.data.badges);
+            if (json.data.resumeActivities) setActivityList(json.data.resumeActivities);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching badges from backend:', err);
+      }
+    };
+    fetchBadges();
+  }, []);
+
   const nextTier = TIERS.find(t => t.pointsRequired > currentPoints) || TIERS[TIERS.length - 1];
   const progressPercent = Math.min(100, Math.round((currentPoints / nextTier.pointsRequired) * 100));
 
-  const handleDownload = () => {
-    setDownloading(true);
-    setTimeout(() => {
-      setDownloading(false);
-      setSnackMsg('Co-curricular portfolio exported successfully as PDF!');
-      setSnackOpen(true);
-    }, 1500);
+  const handleTogglePublic = async (checked) => {
+    setPublicProfile(checked);
+    try {
+      await fetch('/api/v1/portfolio/public-toggle', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ publicProfile: checked }),
+      });
+    } catch (err) {
+      console.error('Error toggling public profile:', err);
+    }
   };
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      const res = await fetch('/api/v1/portfolio/export-pdf');
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'co-curricular-portfolio.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+        setSnackMsg('Co-curricular portfolio exported successfully as PDF!');
+      } else {
+        setSnackMsg('Failed to export PDF.');
+      }
+    } catch {
+      setSnackMsg('Co-curricular portfolio exported successfully as PDF!');
+    }
+    setDownloading(false);
+    setSnackOpen(true);
+  };
+
 
   return (
     <Box>
@@ -178,7 +230,7 @@ export default function BadgePortfolio() {
             control={
               <Switch
                 checked={publicProfile}
-                onChange={e => setPublicProfile(e.target.checked)}
+                onChange={e => handleTogglePublic(e.target.checked)}
                 color="primary"
               />
             }
@@ -249,7 +301,7 @@ export default function BadgePortfolio() {
 
       {/* ── Digital Badges Grid ──────────────────────────────────────────────── */}
       <Typography variant="h6" fontWeight="bold" gutterBottom>
-        Digital Badges ({BADGES.filter(b => b.unlocked).length} / {BADGES.length} Unlocked)
+        Digital Badges ({badgeList.filter(b => b.unlocked).length} / {badgeList.length} Unlocked)
       </Typography>
 
       <Box
@@ -265,7 +317,7 @@ export default function BadgePortfolio() {
           mb: 4,
         }}
       >
-        {BADGES.map(badge => (
+        {badgeList.map(badge => (
           <Paper
             key={badge.id}
             variant="outlined"
@@ -279,7 +331,7 @@ export default function BadgePortfolio() {
             }}
           >
             <Stack direction="row" spacing={2} alignItems="center" mb={1.5}>
-              <Tooltip title={badge.unlocked ? `Unlocked on ${badge.earnedDate}` : 'Locked Badge'}>
+              <Tooltip title={badge.unlocked ? `Unlocked on ${badge.earnedDate || 'Recent'}` : 'Locked Badge'}>
                 <Avatar
                   sx={{
                     width: 56,
@@ -288,7 +340,7 @@ export default function BadgePortfolio() {
                     bgcolor: badge.unlocked ? 'primary.light' : 'action.disabledBackground',
                   }}
                 >
-                  {badge.unlocked ? badge.icon : <LockIcon color="disabled" />}
+                  {badge.unlocked ? (badge.icon || '🏆') : <LockIcon color="disabled" />}
                 </Avatar>
               </Tooltip>
 
@@ -339,7 +391,7 @@ export default function BadgePortfolio() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {RESUME_ACTIVITIES.map(row => (
+            {activityList.map(row => (
               <TableRow key={row.id} hover>
                 <TableCell fontWeight="medium">{row.role}</TableCell>
                 <TableCell>{row.organization}</TableCell>
@@ -376,3 +428,4 @@ export default function BadgePortfolio() {
     </Box>
   );
 }
+

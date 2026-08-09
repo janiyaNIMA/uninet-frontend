@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Card from '@mui/material/Card';
@@ -20,7 +20,7 @@ import SendIcon from '@mui/icons-material/Send';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 
-// Mock Candidate Data
+// Fallback Candidate Data
 const CANDIDATES = [
   {
     id: 1,
@@ -106,10 +106,28 @@ const CANDIDATES = [
 
 export default function RecruitmentPipeline() {
   const [tabValue, setTabValue] = useState(0); // 0: All Candidates, 1: Direct Applicants, 2: AI-Matched Suggestions
-  const [selectedCandidate, setSelectedCandidate] = useState(CANDIDATES[0]);
   const [candidatesState, setCandidatesState] = useState(CANDIDATES);
+  const [selectedCandidate, setSelectedCandidate] = useState(CANDIDATES[0]);
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackMsg, setSnackMsg] = useState('');
+
+  useEffect(() => {
+    const fetchCandidates = async () => {
+      try {
+        const res = await fetch('/api/v1/recruitment/candidates');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data && json.data.length > 0) {
+            setCandidatesState(json.data);
+            setSelectedCandidate(json.data[0]);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching recruitment candidates:', err);
+      }
+    };
+    fetchCandidates();
+  }, []);
 
   const filteredCandidates = candidatesState.filter(c => {
     if (tabValue === 1) return c.type === 'applicant';
@@ -117,16 +135,25 @@ export default function RecruitmentPipeline() {
     return true;
   });
 
-  const handleDispatchInvite = (candidate) => {
+  const handleDispatchInvite = async (candidate) => {
     setCandidatesState(prev =>
       prev.map(c => (c.id === candidate.id ? { ...c, status: 'Invited' } : c))
     );
-    if (selectedCandidate.id === candidate.id) {
-      setSelectedCandidate({ ...selectedCandidate, status: 'Invited' });
+    if (selectedCandidate && selectedCandidate.id === candidate.id) {
+      setSelectedCandidate(prev => ({ ...prev, status: 'Invited' }));
+    }
+
+    try {
+      await fetch(`/api/v1/recruitment/candidates/${candidate.id}/dispatch-invite`, {
+        method: 'POST',
+      });
+    } catch (err) {
+      console.error('Error dispatching invite:', err);
     }
     setSnackMsg(`Recruitment invitation dispatched to ${candidate.name} (${candidate.email})!`);
     setSnackOpen(true);
   };
+
 
   const columns = [
     {

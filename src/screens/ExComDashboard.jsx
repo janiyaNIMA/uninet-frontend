@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Card from '@mui/material/Card';
@@ -77,6 +77,7 @@ export default function ExComDashboard() {
 
   // Recruitment drives state
   const [drives, setDrives] = useState(INITIAL_DRIVES);
+  const [excomStats, setExcomStats] = useState(null);
 
   // Boost promotion dialog state
   const [boostDialogOpen, setBoostDialogOpen] = useState(false);
@@ -86,13 +87,38 @@ export default function ExComDashboard() {
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackMsg, setSnackMsg] = useState('');
 
+  useEffect(() => {
+    const fetchExComStats = async () => {
+      try {
+        const res = await fetch('/api/v1/excom/dashboard');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.data) setExcomStats(json.data);
+        }
+      } catch (err) {
+        console.error('Error fetching ExCom dashboard:', err);
+      }
+    };
+    fetchExComStats();
+  }, []);
+
   const showFeedback = (msg) => {
     setSnackMsg(msg);
     setSnackOpen(true);
   };
 
-  const handleNextStep = () => {
+  const handleNextStep = async () => {
     if (activeStep === STEPS.length - 1) {
+      try {
+        await fetch('/api/v1/excom/events', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(eventData),
+        });
+      } catch (err) {
+        console.error('Error posting event to backend:', err);
+      }
+
       showFeedback(`Event post "${eventData.title || 'New Event'}" published successfully to student feeds!`);
       setActiveStep(0);
       setEventData({
@@ -106,6 +132,7 @@ export default function ExComDashboard() {
       setActiveStep(prev => prev + 1);
     }
   };
+
 
   const handleBackStep = () => {
     setActiveStep(prev => prev - 1);

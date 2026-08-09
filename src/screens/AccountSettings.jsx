@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Card from '@mui/material/Card';
@@ -64,13 +64,42 @@ export default function AccountSettings() {
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackMsg, setSnackMsg] = useState('');
 
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const res = await fetch('/api/v1/settings/');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.settings) {
+            setNotifications(prev => ({
+              ...prev,
+              emailUpdates: json.settings.email_notifications ?? prev.emailUpdates,
+            }));
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching settings from backend:', err);
+      }
+    };
+    fetchSettings();
+  }, []);
+
   const showFeedback = (msg) => {
     setSnackMsg(msg);
     setSnackOpen(true);
   };
 
-  const handleSavePersonalInfo = (e) => {
+  const handleSavePersonalInfo = async (e) => {
     e.preventDefault();
+    try {
+      await fetch('/api/v1/settings/', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ personalInfo }),
+      });
+    } catch (err) {
+      console.error('Error saving settings:', err);
+    }
     showFeedback('Personal information updated successfully!');
   };
 
@@ -84,10 +113,21 @@ export default function AccountSettings() {
     setPasswords({ currentPassword: '', newPassword: '', confirmPassword: '' });
   };
 
-  const handleToggleNotif = (key) => {
-    setNotifications(prev => ({ ...prev, [key]: !prev[key] }));
+  const handleToggleNotif = async (key) => {
+    const updated = { ...notifications, [key]: !notifications[key] };
+    setNotifications(updated);
+    try {
+      await fetch('/api/v1/settings/', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notifications: updated }),
+      });
+    } catch (err) {
+      console.error('Error saving notification settings:', err);
+    }
     showFeedback('Notification preferences updated!');
   };
+
 
   return (
     <Box>

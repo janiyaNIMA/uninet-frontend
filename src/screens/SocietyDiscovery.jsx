@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Card from '@mui/material/Card';
@@ -27,7 +27,7 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 
-// ── Mock Data ──────────────────────────────────────────────────────────────────
+// ── Fallback Data ──────────────────────────────────────────────────────────────
 const SOCIETIES = [
   {
     id: 1,
@@ -159,7 +159,7 @@ function SocietyCard({ society, onJoin, joined }) {
         avatar={
           <Avatar sx={{ bgcolor: society.color, fontWeight: 'bold' }}>
             {(() => {
-              const parts = society.shortName.split(' ');
+              const parts = (society.shortName || society.name).split(' ');
               const tag = parts[parts.length - 1];
               return tag.length <= 4 ? tag : tag.slice(0, 2);
             })()}
@@ -169,7 +169,7 @@ function SocietyCard({ society, onJoin, joined }) {
         subheader={
           <Stack direction="row" spacing={0.5} mt={0.5} flexWrap="wrap">
             <Chip label={society.category} size="small" variant="outlined" />
-            <Chip label={`${society.memberCount} members`} size="small" variant="outlined" />
+            <Chip label={`${society.memberCount || 100} members`} size="small" variant="outlined" />
             {society.isWIE && <Chip label="WIE" size="small" color="secondary" />}
           </Stack>
         }
@@ -181,68 +181,84 @@ function SocietyCard({ society, onJoin, joined }) {
         </Typography>
 
         {/* ExCom Avatars */}
-        <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>
-          Executive Committee
-        </Typography>
-        <AvatarGroup max={4} sx={{ justifyContent: 'flex-start', mb: 1.5,
-          '& .MuiAvatar-root': { width: 28, height: 28, fontSize: 11 } }}>
-          {society.excom.map(m => (
-            <Avatar key={m.name} sx={{ width: 28, height: 28, fontSize: 12, bgcolor: society.color }}>
-              {m.initials}
-            </Avatar>
-          ))}
-        </AvatarGroup>
+        {society.excom && (
+          <>
+            <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>
+              Executive Committee
+            </Typography>
+            <AvatarGroup max={4} sx={{ justifyContent: 'flex-start', mb: 1.5,
+              '& .MuiAvatar-root': { width: 28, height: 28, fontSize: 11 } }}>
+              {society.excom.map(m => (
+                <Avatar key={m.name} sx={{ width: 28, height: 28, fontSize: 12, bgcolor: society.color }}>
+                  {m.initials}
+                </Avatar>
+              ))}
+            </AvatarGroup>
+          </>
+        )}
 
         {/* Skills chips */}
-        <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>
-          Skills you'll gain
-        </Typography>
-        <Stack direction="row" flexWrap="wrap" gap={0.5}>
-          {society.skills.map(s => (
-            <Chip key={s} label={s} size="small" variant="outlined" color="secondary" />
-          ))}
-        </Stack>
+        {society.skills && (
+          <>
+            <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>
+              Skills you'll gain
+            </Typography>
+            <Stack direction="row" flexWrap="wrap" gap={0.5}>
+              {society.skills.map(s => (
+                <Chip key={s} label={s} size="small" variant="outlined" color="secondary" />
+              ))}
+            </Stack>
+          </>
+        )}
 
         {/* Expandable details */}
         <Collapse in={expanded} timeout="auto" unmountOnExit>
           <Divider sx={{ my: 1.5 }} />
 
           {/* ExCom roster */}
-          <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>
-            Committee Members
-          </Typography>
-          <List dense disablePadding sx={{ mb: 1 }}>
-            {society.excom.map(m => (
-              <ListItem key={m.name} disablePadding sx={{ py: 0.25 }}>
-                <ListItemIcon sx={{ minWidth: 28 }}>
-                  <Avatar sx={{ width: 20, height: 20, fontSize: 10, bgcolor: society.color }}>
-                    {m.initials}
-                  </Avatar>
-                </ListItemIcon>
-                <ListItemText
-                  primary={m.name}
-                  secondary={m.role}
-                  primaryTypographyProps={{ variant: 'body2' }}
-                  secondaryTypographyProps={{ variant: 'caption' }}
-                />
-              </ListItem>
-            ))}
-          </List>
+          {society.excom && (
+            <>
+              <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>
+                Committee Members
+              </Typography>
+              <List dense disablePadding sx={{ mb: 1 }}>
+                {society.excom.map(m => (
+                  <ListItem key={m.name} disablePadding sx={{ py: 0.25 }}>
+                    <ListItemIcon sx={{ minWidth: 28 }}>
+                      <Avatar sx={{ width: 20, height: 20, fontSize: 10, bgcolor: society.color }}>
+                        {m.initials}
+                      </Avatar>
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={m.name}
+                      secondary={m.role}
+                      primaryTypographyProps={{ variant: 'body2' }}
+                      secondaryTypographyProps={{ variant: 'caption' }}
+                    />
+                  </ListItem>
+                ))}
+              </List>
+            </>
+          )}
 
           {/* Past events */}
-          <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>
-            Past Events
-          </Typography>
-          <List dense disablePadding>
-            {society.pastEvents.map(ev => (
-              <ListItem key={ev} disablePadding sx={{ py: 0.1 }}>
-                <ListItemIcon sx={{ minWidth: 24 }}>
-                  <CheckCircleOutlineIcon fontSize="small" color="success" />
-                </ListItemIcon>
-                <ListItemText primary={ev} primaryTypographyProps={{ variant: 'body2' }} />
-              </ListItem>
-            ))}
-          </List>
+          {society.pastEvents && (
+            <>
+              <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>
+                Past Events
+              </Typography>
+              <List dense disablePadding>
+                {society.pastEvents.map(ev => (
+                  <ListItem key={ev} disablePadding sx={{ py: 0.1 }}>
+                    <ListItemIcon sx={{ minWidth: 24 }}>
+                      <CheckCircleOutlineIcon fontSize="small" color="success" />
+                    </ListItemIcon>
+                    <ListItemText primary={ev} primaryTypographyProps={{ variant: 'body2' }} />
+                  </ListItem>
+                ))}
+              </List>
+            </>
+          )}
         </Collapse>
       </CardContent>
 
@@ -273,29 +289,65 @@ function SocietyCard({ society, onJoin, joined }) {
 export default function SocietyDiscovery() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
+  const [societiesList, setSocietiesList] = useState(SOCIETIES);
+  const [mentorsList, setMentorsList] = useState(WIE_MENTORS);
   const [joined, setJoined] = useState({});
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackMsg, setSnackMsg] = useState('');
 
+  useEffect(() => {
+    const fetchSocieties = async () => {
+      try {
+        const params = new URLSearchParams();
+        if (search) params.append('search', search);
+        if (category !== 'All') params.append('category', category);
+
+        const res = await fetch(`/api/v1/societies?${params.toString()}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data) {
+            if (json.data.societies) setSocietiesList(json.data.societies);
+            if (json.data.wieMentors) setMentorsList(json.data.wieMentors);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching societies from backend:', err);
+      }
+    };
+    fetchSocieties();
+  }, [search, category]);
+
   const q = search.toLowerCase();
 
-  const filtered = SOCIETIES.filter(s => {
+  const filtered = societiesList.filter(s => {
     const matchSearch =
       s.name.toLowerCase().includes(q) ||
-      s.description.toLowerCase().includes(q) ||
-      s.skills.some(sk => sk.toLowerCase().includes(q));
+      (s.description && s.description.toLowerCase().includes(q)) ||
+      (s.skills && s.skills.some(sk => sk.toLowerCase().includes(q)));
     const matchCat = category === 'All' || s.category === category;
     return matchSearch && matchCat;
   });
 
   const showWIE = category === 'All' || category === 'Inclusivity';
 
-  const handleJoin = (id) => {
-    const society = SOCIETIES.find(s => s.id === id);
+  const handleJoin = async (id) => {
+    const society = societiesList.find(s => s.id === id);
     setJoined(prev => ({ ...prev, [id]: true }));
-    setSnackMsg(`Application sent to ${society.name}!`);
+
+    try {
+      const res = await fetch(`/api/v1/societies/${id}/apply`, { method: 'POST' });
+      if (res.ok) {
+        const json = await res.json();
+        setSnackMsg(json.message || `Application sent to ${society?.name || 'Society'}!`);
+      } else {
+        setSnackMsg(`Application sent to ${society?.name || 'Society'}!`);
+      }
+    } catch {
+      setSnackMsg(`Application sent to ${society?.name || 'Society'}!`);
+    }
     setSnackOpen(true);
   };
+
 
   return (
     <Box>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Card from '@mui/material/Card';
@@ -38,7 +38,7 @@ import FemaleIcon from '@mui/icons-material/Female';
 import PeopleIcon from '@mui/icons-material/People';
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 
-// Mock Data
+// Fallback Data
 const REGISTRATION_ATTENDANCE_DATA = [
   { event: 'Cloud Workshop', registrations: 120, attendance: 105 },
   { event: 'HackElite 2025', registrations: 250, attendance: 230 },
@@ -76,12 +76,42 @@ const TRENDS_YEARLY = [
 export default function Analytics() {
   const [dateRange, setDateRange] = useState('30d');
   const [trendView, setTrendView] = useState('monthly');
+  const [summary, setSummary] = useState({
+    totalActiveStudents: 1480,
+    avgTurnoutPercent: 89.4,
+    wieFemaleParticipationPercent: 42.0,
+    totalEngagementPoints: 48250,
+  });
+  const [regData, setRegData] = useState(REGISTRATION_ATTENDANCE_DATA);
+  const [diversityData, setDiversityData] = useState(DIVERSITY_PIE_DATA);
+  const [trendsMonthly, setTrendsMonthly] = useState(TRENDS_MONTHLY);
+
+  useEffect(() => {
+    const fetchAnalytics = async () => {
+      try {
+        const res = await fetch('/api/v1/analytics/dashboard');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data) {
+            const d = json.data;
+            if (d.summaryMetrics) setSummary(d.summaryMetrics);
+            if (d.registrationVsAttendance) setRegData(d.registrationVsAttendance);
+            if (d.participationTrends) setTrendsMonthly(d.participationTrends);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching analytics dashboard:', err);
+      }
+    };
+    fetchAnalytics();
+  }, []);
 
   const getTrendData = () => {
     if (trendView === 'weekly') return TRENDS_WEEKLY;
     if (trendView === 'yearly') return TRENDS_YEARLY;
-    return TRENDS_MONTHLY;
+    return trendsMonthly;
   };
+
 
   return (
     <Box>
@@ -119,7 +149,7 @@ export default function Analytics() {
             <PeopleIcon sx={{ fontSize: 40, color: 'primary.main' }} />
             <Box>
               <Typography variant="caption" color="text.secondary">Total Active Students</Typography>
-              <Typography variant="h6" fontWeight="bold">1,480</Typography>
+              <Typography variant="h6" fontWeight="bold">{summary.totalActiveStudents?.toLocaleString() || '1,480'}</Typography>
               <Chip label="+14% this month" color="success" size="small" sx={{ height: 20, fontSize: 10 }} />
             </Box>
           </Paper>
@@ -130,7 +160,7 @@ export default function Analytics() {
             <EventAvailableIcon sx={{ fontSize: 40, color: 'secondary.main' }} />
             <Box>
               <Typography variant="caption" color="text.secondary">Avg Event Turnout</Typography>
-              <Typography variant="h6" fontWeight="bold">89.4%</Typography>
+              <Typography variant="h6" fontWeight="bold">{summary.avgTurnoutPercent}%</Typography>
               <Chip label="High Conversion" color="primary" size="small" sx={{ height: 20, fontSize: 10 }} />
             </Box>
           </Paper>
@@ -141,7 +171,7 @@ export default function Analytics() {
             <FemaleIcon sx={{ fontSize: 40, color: '#9C27B0' }} />
             <Box>
               <Typography variant="caption" color="text.secondary">WIE Female Participation</Typography>
-              <Typography variant="h6" fontWeight="bold">42.0%</Typography>
+              <Typography variant="h6" fontWeight="bold">{summary.wieFemaleParticipationPercent}%</Typography>
               <Chip label="+6% YoY Increase" color="secondary" size="small" sx={{ height: 20, fontSize: 10 }} />
             </Box>
           </Paper>
@@ -152,7 +182,7 @@ export default function Analytics() {
             <TrendingUpIcon sx={{ fontSize: 40, color: 'warning.main' }} />
             <Box>
               <Typography variant="caption" color="text.secondary">Total Engagement Points</Typography>
-              <Typography variant="h6" fontWeight="bold">48,250</Typography>
+              <Typography variant="h6" fontWeight="bold">{summary.totalEngagementPoints?.toLocaleString() || '48,250'}</Typography>
               <Chip label="Gamified Active" color="warning" size="small" sx={{ height: 20, fontSize: 10 }} />
             </Box>
           </Paper>
@@ -173,7 +203,7 @@ export default function Analytics() {
 
               <Box sx={{ width: '100%', height: 300 }}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={REGISTRATION_ATTENDANCE_DATA}>
+                  <BarChart data={regData}>
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="event" />
                     <YAxis />
@@ -187,6 +217,7 @@ export default function Analytics() {
             </CardContent>
           </Card>
         </Grid>
+
 
         {/* ── 2. Demographic & Diversity Tracking Metrics ───────────────── */}
         <Grid item xs={12} lg={4}>
