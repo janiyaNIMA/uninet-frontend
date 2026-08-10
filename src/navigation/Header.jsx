@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import IconButton from '@mui/material/IconButton';
@@ -15,6 +16,11 @@ import ProfilePopup from './ProfilePopup';
 
 export default function Header({ onToggleSidebar }) {
   const [anchorEl, setAnchorEl] = useState(null);
+  const { user } = useAuth();
+
+  const initials = user?.name
+    ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+    : (user?.username?.[0] || '?').toUpperCase();
 
   const handleAvatarClick = (e) => setAnchorEl(e.currentTarget);
   const handleClose = () => setAnchorEl(null);
@@ -53,7 +59,7 @@ export default function Header({ onToggleSidebar }) {
           {/* Profile Avatar */}
           <Tooltip title="Account">
             <IconButton onClick={handleAvatarClick} aria-label="open profile menu" sx={{ ml: 1 }}>
-              <Avatar sx={{ width: 32, height: 32 }}>JD</Avatar>
+              <Avatar sx={{ width: 32, height: 32 }}>{initials}</Avatar>
             </IconButton>
           </Tooltip>
         </Toolbar>

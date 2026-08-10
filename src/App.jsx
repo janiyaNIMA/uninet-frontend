@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import CssBaseline from '@mui/material/CssBaseline';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import AppLayout from './navigation/AppLayout';
+import LoginPage from './screens/LoginPage';
 import SmartFeed from './screens/SmartFeed';
 import SocietyDiscovery from './screens/SocietyDiscovery';
 import BadgePortfolio from './screens/BadgePortfolio';
@@ -9,33 +11,105 @@ import AccountSettings from './screens/AccountSettings';
 import ExComDashboard from './screens/ExComDashboard';
 import RecruitmentPipeline from './screens/RecruitmentPipeline';
 import Analytics from './screens/Analytics';
+import CircularProgress from '@mui/material/CircularProgress';
+import Box from '@mui/material/Box';
 
-// Placeholder screens — to be implemented screen by screen
-const Placeholder = ({ name }) => (
-  <div style={{ padding: 24 }}>
-    <h2>{name}</h2>
-    <p>This screen is coming soon.</p>
-  </div>
-);
+// ── Route guards ──────────────────────────────────────────────────────────────
+
+/** Redirect to /login if not authenticated. */
+function RequireAuth({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <LoadingScreen />;
+  if (!user) return <Navigate to="/login" replace />;
+  return children;
+}
+
+/** Redirect to / if already authenticated (for the login page). */
+function RequireGuest({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return <LoadingScreen />;
+  if (user) return <Navigate to="/" replace />;
+  return children;
+}
+
+/** Redirect to / with a message if the user lacks the required role. */
+function RequireRole({ role, children }) {
+  const { user } = useAuth();
+  if (user?.role !== role) return <Navigate to="/" replace />;
+  return children;
+}
+
+function LoadingScreen() {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+      <CircularProgress />
+    </Box>
+  );
+}
+
+// ── App ───────────────────────────────────────────────────────────────────────
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <AuthProvider>
       <CssBaseline />
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route index element={<SmartFeed />} />
-          <Route path="societies" element={<SocietyDiscovery />} />
-          <Route path="events/:id" element={<Placeholder name="Event Detail" />} />
-          <Route path="badges" element={<BadgePortfolio />} />
-          <Route path="profile" element={<MyProfile />} />
-          <Route path="settings" element={<AccountSettings />} />
-          <Route path="excom" element={<ExComDashboard />} />
-          <Route path="recruitment" element={<RecruitmentPipeline />} />
-          <Route path="analytics" element={<Analytics />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+      <BrowserRouter>
+        <Routes>
+          {/* Public — only visible when NOT logged in */}
+          <Route
+            path="/login"
+            element={
+              <RequireGuest>
+                <LoginPage />
+              </RequireGuest>
+            }
+          />
+
+          {/* Protected layout — all pages inside AppLayout require auth */}
+          <Route
+            element={
+              <RequireAuth>
+                <AppLayout />
+              </RequireAuth>
+            }
+          >
+            {/* ── Student pages (both roles) ── */}
+            <Route index element={<SmartFeed />} />
+            <Route path="societies" element={<SocietyDiscovery />} />
+            <Route path="badges" element={<BadgePortfolio />} />
+            <Route path="profile" element={<MyProfile />} />
+            <Route path="settings" element={<AccountSettings />} />
+
+            {/* ── Society leader only ── */}
+            <Route
+              path="excom"
+              element={
+                <RequireRole role="society_leader">
+                  <ExComDashboard />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="recruitment"
+              element={
+                <RequireRole role="society_leader">
+                  <RecruitmentPipeline />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="analytics"
+              element={
+                <RequireRole role="society_leader">
+                  <Analytics />
+                </RequireRole>
+              }
+            />
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

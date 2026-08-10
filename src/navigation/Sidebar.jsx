@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import Drawer from '@mui/material/Drawer';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
@@ -10,6 +11,7 @@ import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
+import Tooltip from '@mui/material/Tooltip';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import HomeIcon from '@mui/icons-material/Home';
 import ExploreIcon from '@mui/icons-material/Explore';
@@ -23,25 +25,26 @@ import BarChartIcon from '@mui/icons-material/BarChart';
 const DRAWER_WIDTH = 240;
 
 const studentLinks = [
-  { label: 'Smart Feed', icon: <HomeIcon />, path: '/' },
-  { label: 'Society Discovery', icon: <ExploreIcon />, path: '/societies' },
-  { label: 'Badge Portfolio', icon: <EmojiEventsIcon />, path: '/badges' },
+  { label: 'Smart Feed',        icon: <HomeIcon />,         path: '/' },
+  { label: 'Society Discovery', icon: <ExploreIcon />,      path: '/societies' },
+  { label: 'Badge Portfolio',   icon: <EmojiEventsIcon />,  path: '/badges' },
 ];
 
 const commonLinks = [
-  { label: 'My Profile', icon: <AccountCircleIcon />, path: '/profile' },
-  { label: 'Settings', icon: <SettingsIcon />, path: '/settings' },
+  { label: 'My Profile',  icon: <AccountCircleIcon />, path: '/profile' },
+  { label: 'Settings',    icon: <SettingsIcon />,      path: '/settings' },
 ];
 
 const excomLinks = [
-  { label: 'ExCom Dashboard', icon: <DashboardIcon />, path: '/excom' },
-  { label: 'Recruitment Pipeline', icon: <PeopleIcon />, path: '/recruitment' },
-  { label: 'Analytics', icon: <BarChartIcon />, path: '/analytics' },
+  { label: 'ExCom Dashboard',      icon: <DashboardIcon />, path: '/excom' },
+  { label: 'Recruitment Pipeline', icon: <PeopleIcon />,    path: '/recruitment' },
+  { label: 'Analytics',            icon: <BarChartIcon />,  path: '/analytics' },
 ];
 
 export default function Sidebar({ open, onClose, variant }) {
-  const location = useLocation();
-  const navigate = useNavigate();
+  const location        = useLocation();
+  const navigate        = useNavigate();
+  const { isSocietyLeader } = useAuth();
 
   const handleNav = (path) => {
     navigate(path);
@@ -49,15 +52,27 @@ export default function Sidebar({ open, onClose, variant }) {
   };
 
   const NavItem = ({ item }) => (
-    <ListItem disablePadding>
-      <ListItemButton
-        selected={location.pathname === item.path}
-        onClick={() => handleNav(item.path)}
-      >
-        <ListItemIcon>{item.icon}</ListItemIcon>
-        {open && <ListItemText primary={item.label} />}
-      </ListItemButton>
-    </ListItem>
+    <Tooltip title={!open ? item.label : ''} placement="right" arrow>
+      <ListItem disablePadding>
+        <ListItemButton
+          selected={location.pathname === item.path}
+          onClick={() => handleNav(item.path)}
+          sx={{
+            borderRadius: '0 12px 12px 0',
+            mr: 1,
+            '&.Mui-selected': {
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
+              '& .MuiListItemIcon-root': { color: 'primary.contrastText' },
+              '&:hover': { bgcolor: 'primary.dark' },
+            },
+          }}
+        >
+          <ListItemIcon sx={{ minWidth: 40 }}>{item.icon}</ListItemIcon>
+          {open && <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: 14 }} />}
+        </ListItemButton>
+      </ListItem>
+    </Tooltip>
   );
 
   const drawerContent = (
@@ -67,7 +82,8 @@ export default function Sidebar({ open, onClose, variant }) {
       </Toolbar>
       <Divider />
 
-      <List subheader={open ? <ListSubheader>Student View</ListSubheader> : null}>
+      {/* Student section — always visible */}
+      <List subheader={open ? <ListSubheader>Student</ListSubheader> : null}>
         {studentLinks.map(item => <NavItem key={item.path} item={item} />)}
       </List>
 
@@ -77,11 +93,15 @@ export default function Sidebar({ open, onClose, variant }) {
         {commonLinks.map(item => <NavItem key={item.path} item={item} />)}
       </List>
 
-      <Divider />
-
-      <List subheader={open ? <ListSubheader>ExCom Management</ListSubheader> : null}>
-        {excomLinks.map(item => <NavItem key={item.path} item={item} />)}
-      </List>
+      {/* ExCom section — society leaders only */}
+      {isSocietyLeader && (
+        <>
+          <Divider />
+          <List subheader={open ? <ListSubheader sx={{ color: 'warning.main' }}>ExCom Management</ListSubheader> : null}>
+            {excomLinks.map(item => <NavItem key={item.path} item={item} />)}
+          </List>
+        </>
+      )}
     </Box>
   );
 

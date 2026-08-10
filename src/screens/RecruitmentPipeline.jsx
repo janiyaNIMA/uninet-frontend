@@ -20,101 +20,23 @@ import SendIcon from '@mui/icons-material/Send';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 
-// Fallback Candidate Data
-const CANDIDATES = [
-  {
-    id: 1,
-    name: 'Kavindi Bandara',
-    email: 'kavindi@wusl.ac.lk',
-    initials: 'KB',
-    badgeLevel: 'Gold',
-    points: 620,
-    matchScore: 96,
-    appliedFor: 'HackElite 2026 OC Lead',
-    type: 'applicant',
-    academicBackground: 'BSc Hons Computer Science (3rd Year)',
-    skills: ['Full-Stack Dev', 'Event Management', 'UI/UX'],
-    pastContributions: 'Sub-committee Lead for PCB Workshop 2025; 4 hackathon wins.',
-    rating: 5,
-    status: 'Pending',
-  },
-  {
-    id: 2,
-    name: 'Sahan Perera',
-    email: 'sahan@wusl.ac.lk',
-    initials: 'SP',
-    badgeLevel: 'Silver',
-    points: 410,
-    matchScore: 92,
-    appliedFor: 'HackElite 2026 Logistics OC',
-    type: 'applicant',
-    academicBackground: 'BSc Industrial Management (2nd Year)',
-    skills: ['Logistics', 'Budgeting', 'Vendor Relations'],
-    pastContributions: 'Coordinator for Sports Meet 2025; Active E-Club member.',
-    rating: 4.5,
-    status: 'Pending',
-  },
-  {
-    id: 3,
-    name: 'Dilini Wickramasinghe',
-    email: 'dilini@wusl.ac.lk',
-    initials: 'DW',
-    badgeLevel: 'Platinum',
-    points: 890,
-    matchScore: 98,
-    appliedFor: 'IEEE CS Vice Chair',
-    type: 'ai_suggested',
-    academicBackground: 'BSc Hons Software Engineering (3rd Year)',
-    skills: ['Cloud Architecture', 'AI/ML', 'Team Leadership'],
-    pastContributions: 'FOSS Community Lead; GSOC Contributor; WIE Senior Ambassador.',
-    rating: 5,
-    status: 'Pending',
-  },
-  {
-    id: 4,
-    name: 'Tharindu Fernando',
-    email: 'tharindu@wusl.ac.lk',
-    initials: 'TF',
-    badgeLevel: 'Bronze',
-    points: 220,
-    matchScore: 78,
-    appliedFor: 'HackElite 2026 Design OC',
-    type: 'applicant',
-    academicBackground: 'BSc Applied Sciences (1st Year)',
-    skills: ['Graphic Design', 'Figma', 'Video Editing'],
-    pastContributions: 'Created promotional flyers for IEEE CS Bootcamp.',
-    rating: 4,
-    status: 'Pending',
-  },
-  {
-    id: 5,
-    name: 'Nipuni Jayawardena',
-    email: 'nipuni@wusl.ac.lk',
-    initials: 'NJ',
-    badgeLevel: 'Gold',
-    points: 580,
-    matchScore: 94,
-    appliedFor: 'WIE Mentorship OC Lead',
-    type: 'ai_suggested',
-    academicBackground: 'BSc Hons Computer Science (3rd Year)',
-    skills: ['Mentorship', 'Public Speaking', 'Diversity Outreach'],
-    pastContributions: 'WIE Leadership Summit Lead Coordinator; Alumnae Liaison.',
-    rating: 5,
-    status: 'Pending',
-  },
-];
+// Auth helper
+const authHeader = () => ({
+  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
+  'Content-Type': 'application/json',
+});
 
 export default function RecruitmentPipeline() {
   const [tabValue, setTabValue] = useState(0); // 0: All Candidates, 1: Direct Applicants, 2: AI-Matched Suggestions
-  const [candidatesState, setCandidatesState] = useState(CANDIDATES);
-  const [selectedCandidate, setSelectedCandidate] = useState(CANDIDATES[0]);
+  const [candidatesState, setCandidatesState] = useState([]);
+  const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackMsg, setSnackMsg] = useState('');
 
   useEffect(() => {
     const fetchCandidates = async () => {
       try {
-        const res = await fetch('/api/v1/recruitment/candidates');
+        const res = await fetch('/api/v1/recruitment/candidates', { headers: authHeader() });
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.data && json.data.length > 0) {
@@ -146,6 +68,7 @@ export default function RecruitmentPipeline() {
     try {
       await fetch(`/api/v1/recruitment/candidates/${candidate.id}/dispatch-invite`, {
         method: 'POST',
+        headers: authHeader(),
       });
     } catch (err) {
       console.error('Error dispatching invite:', err);

@@ -27,117 +27,11 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 
-// ── Fallback Data ──────────────────────────────────────────────────────────────
-const SOCIETIES = [
-  {
-    id: 1,
-    name: 'IEEE Student Branch Chapter',
-    shortName: 'IEEE SBC',
-    category: 'Technical',
-    description:
-      'The flagship IEEE student branch driving engineering excellence through workshops, hackathons, guest lectures, and industry connections.',
-    pastEvents: ['HackElite 2025', 'PCB Design Workshop', 'Industry Talk: AI in Robotics'],
-    skills: ['Leadership', 'Project Management', 'Technical Writing', 'Networking'],
-    excom: [
-      { name: 'Asel Perera', role: 'Chairperson', initials: 'AP' },
-      { name: 'Kasun Silva', role: 'Vice Chair', initials: 'KS' },
-      { name: 'Nimal Fernando', role: 'Secretary', initials: 'NF' },
-      { name: 'Dilan Raj', role: 'Treasurer', initials: 'DR' },
-    ],
-    memberCount: 120,
-    color: '#1565C0',
-  },
-  {
-    id: 2,
-    name: 'IEEE Women in Engineering',
-    shortName: 'IEEE WIE',
-    category: 'Inclusivity',
-    description:
-      'Empowering women in technology through mentorship programmes, leadership workshops, career guidance, and a supportive community network.',
-    pastEvents: ['WIE Leadership Summit', 'Girls in STEM Outreach', 'Alumnae Mentorship Day'],
-    skills: ['Mentorship', 'Public Speaking', 'Diversity Focus', 'Leadership'],
-    excom: [
-      { name: 'Sanduni Wickrama', role: 'Chair', initials: 'SW' },
-      { name: 'Thilini Jayawardena', role: 'Vice Chair', initials: 'TJ' },
-      { name: 'Ayesha Haris', role: 'Secretary', initials: 'AH' },
-    ],
-    memberCount: 75,
-    color: '#7B1FA2',
-    isWIE: true,
-  },
-  {
-    id: 3,
-    name: 'IEEE Computer Society Chapter',
-    shortName: 'IEEE CS',
-    category: 'Technical',
-    description:
-      'Focused on software development, cloud computing, and artificial intelligence through hands-on hackathons and open-source project sprints.',
-    pastEvents: ['Cloud Computing Bootcamp', 'Competitive Programming Fest', 'Open Source Day'],
-    skills: ['Full-Stack Dev', 'AI & ML', 'Cloud Computing', 'Problem Solving'],
-    excom: [
-      { name: 'Ruwan Bandara', role: 'Chair', initials: 'RB' },
-      { name: 'Ishara Mendis', role: 'Vice Chair', initials: 'IM' },
-      { name: 'Chamari Dias', role: 'Secretary', initials: 'CD' },
-    ],
-    memberCount: 95,
-    color: '#2E7D32',
-  },
-  {
-    id: 4,
-    name: 'FOSS Community',
-    shortName: 'FOSS',
-    category: 'Technical',
-    description:
-      'Promoting open source software culture through Linux install events, code contribution sprints, and developer mentorship initiatives.',
-    pastEvents: ['Linux Install Fest', 'GSOC Prep Workshop', 'Hacktoberfest Sprint'],
-    skills: ['Open Source', 'Linux Admin', 'Git & GitHub', 'Community Build'],
-    excom: [
-      { name: 'Lahiru Gunaratne', role: 'Lead', initials: 'LG' },
-      { name: 'Piyumi Senanayake', role: 'Co-Lead', initials: 'PS' },
-    ],
-    memberCount: 55,
-    color: '#E65100',
-  },
-  {
-    id: 5,
-    name: 'Entrepreneurship Club',
-    shortName: 'E-Club',
-    category: 'Business',
-    description:
-      'Nurturing student startup founders through business pitch nights, incubator workshops, investor networking, and venture mentoring.',
-    pastEvents: ['Pitch Night Vol.3', 'Startup Weekend', 'Business Model Canvas Workshop'],
-    skills: ['Entrepreneurship', 'Business Strategy', 'Pitching Skills', 'Finance Basics'],
-    excom: [
-      { name: 'Malith Jayasuriya', role: 'President', initials: 'MJ' },
-      { name: 'Hiruni Wijesinghe', role: 'VP', initials: 'HW' },
-      { name: 'Ravindu Perera', role: 'Secretary', initials: 'RP' },
-    ],
-    memberCount: 65,
-    color: '#F57F17',
-  },
-  {
-    id: 6,
-    name: 'Sports Council',
-    shortName: 'Sports',
-    category: 'Sports',
-    description:
-      'Organising campus tournaments, inter-university sports meets, and fitness sessions to promote student wellness and athletic achievement.',
-    pastEvents: ['Inter-Faculty Cricket', 'Badminton Championship', 'Annual Sports Meet'],
-    skills: ['Teamwork', 'Event Planning', 'Fitness Training', 'Time Management'],
-    excom: [
-      { name: 'Chathura Madawala', role: 'Captain', initials: 'CM' },
-      { name: 'Sachini Liyanage', role: 'Vice Captain', initials: 'SL' },
-    ],
-    memberCount: 140,
-    color: '#00695C',
-  },
-];
-
-const WIE_MENTORS = [
-  { name: 'Dr. Chamila Rathnayake', role: 'Faculty Mentor · Senior Lecturer', initials: 'CR', tags: ['AI', 'Research'] },
-  { name: 'Eng. Dilini Senanayake', role: 'Alumnae Mentor · Software Engineer @ WSO2', initials: 'DS', tags: ['Full-Stack', 'Career'] },
-  { name: 'Sanduni Wickrama', role: 'WIE Chair · Final Year Undergraduate', initials: 'SW', tags: ['Leadership', 'WIE'] },
-];
+// ── Auth helper ───────────────────────────────────────────────────────────────
+const authHeader = () => ({
+  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
+  'Content-Type': 'application/json',
+});
 
 const CATEGORIES = ['All', 'Technical', 'Inclusivity', 'Business', 'Sports'];
 
@@ -289,8 +183,8 @@ function SocietyCard({ society, onJoin, joined }) {
 export default function SocietyDiscovery() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
-  const [societiesList, setSocietiesList] = useState(SOCIETIES);
-  const [mentorsList, setMentorsList] = useState(WIE_MENTORS);
+  const [societiesList, setSocietiesList] = useState([]);
+  const [mentorsList, setMentorsList] = useState([]);
   const [joined, setJoined] = useState({});
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackMsg, setSnackMsg] = useState('');
@@ -302,7 +196,9 @@ export default function SocietyDiscovery() {
         if (search) params.append('search', search);
         if (category !== 'All') params.append('category', category);
 
-        const res = await fetch(`/api/v1/societies?${params.toString()}`);
+        const res = await fetch(`/api/v1/societies?${params.toString()}`, {
+          headers: authHeader(),
+        });
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.data) {
@@ -335,7 +231,10 @@ export default function SocietyDiscovery() {
     setJoined(prev => ({ ...prev, [id]: true }));
 
     try {
-      const res = await fetch(`/api/v1/societies/${id}/apply`, { method: 'POST' });
+      const res = await fetch(`/api/v1/societies/${id}/apply`, {
+        method: 'POST',
+        headers: authHeader(),
+      });
       if (res.ok) {
         const json = await res.json();
         setSnackMsg(json.message || `Application sent to ${society?.name || 'Society'}!`);
@@ -408,7 +307,7 @@ export default function SocietyDiscovery() {
           guidance and career support.
         </Typography>
         <Grid container spacing={2} alignItems="flex-start">
-          {WIE_MENTORS.map(mentor => (
+          {mentorsList.map(mentor => (
             <Grid item xs={12} sm={4} key={mentor.name}>
               <Stack direction="row" alignItems="flex-start" spacing={1.5}>
                 <Avatar sx={{ bgcolor: 'secondary.main', width: 44, height: 44, flexShrink: 0 }}>
@@ -444,7 +343,7 @@ export default function SocietyDiscovery() {
 
       {/* ── Society Grid ─────────────────────────────────────────────────── */}
       <Typography variant="subtitle2" color="text.secondary" mb={2}>
-        Showing {filtered.length} of {SOCIETIES.length} societies
+        Showing {filtered.length} of {societiesList.length} societies
       </Typography>
 
       <Box

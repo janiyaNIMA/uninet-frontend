@@ -34,12 +34,18 @@ import SecurityIcon from '@mui/icons-material/Security';
 import LogoutIcon from '@mui/icons-material/Logout';
 import SaveIcon from '@mui/icons-material/Save';
 
+// Auth helper
+const authHeader = () => ({
+  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
+  'Content-Type': 'application/json',
+});
+
 export default function AccountSettings() {
   // 1. Personal Info state
   const [personalInfo, setPersonalInfo] = useState({
-    fullName: 'Jane Doe',
-    email: 'jane@wusl.ac.lk',
-    phone: '+94 77 123 4567',
+    fullName: '',
+    email: '',
+    phone: '',
   });
 
   // 2. Theme state
@@ -67,7 +73,7 @@ export default function AccountSettings() {
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const res = await fetch('/api/v1/settings/');
+        const res = await fetch('/api/v1/settings/', { headers: authHeader() });
         if (res.ok) {
           const json = await res.json();
           if (json.settings) {
@@ -94,7 +100,7 @@ export default function AccountSettings() {
     try {
       await fetch('/api/v1/settings/', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeader(),
         body: JSON.stringify({ personalInfo }),
       });
     } catch (err) {
@@ -119,7 +125,7 @@ export default function AccountSettings() {
     try {
       await fetch('/api/v1/settings/', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeader(),
         body: JSON.stringify({ notifications: updated }),
       });
     } catch (err) {

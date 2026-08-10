@@ -33,119 +33,17 @@ const TIERS = [
   { name: 'Platinum', pointsRequired: 1000, color: '#E5E4E2' },
 ];
 
-const BADGES = [
-  {
-    id: 1,
-    title: 'Hackathon Hero',
-    category: 'Innovation',
-    tier: 'Gold',
-    unlocked: true,
-    points: 150,
-    earnedDate: '2026-05-12',
-    icon: '🏆',
-    description: 'Participated and placed in top 3 in HackElite 2025.',
-  },
-  {
-    id: 2,
-    title: 'Cloud Specialist',
-    category: 'Technical',
-    tier: 'Silver',
-    unlocked: true,
-    points: 100,
-    earnedDate: '2026-06-20',
-    icon: '☁️',
-    description: 'Completed IEEE CS Cloud Computing workshop series.',
-  },
-  {
-    id: 3,
-    title: 'WIE Trailblazer',
-    category: 'Leadership',
-    tier: 'Gold',
-    unlocked: true,
-    points: 200,
-    earnedDate: '2026-07-04',
-    icon: '🌟',
-    description: 'Led outreach initiative for female undergraduates in STEM.',
-  },
-  {
-    id: 4,
-    title: 'Open Source Contributor',
-    category: 'Community',
-    tier: 'Bronze',
-    unlocked: true,
-    points: 80,
-    earnedDate: '2026-07-18',
-    icon: '💻',
-    description: 'Submitted 3+ merged PRs during FOSS Hacktoberfest.',
-  },
-  {
-    id: 5,
-    title: 'Event Coordinator',
-    category: 'Management',
-    tier: 'Platinum',
-    unlocked: false,
-    points: 250,
-    earnedDate: null,
-    icon: '📋',
-    description: 'Organise 5 major campus events as ExCom or OC lead.',
-  },
-  {
-    id: 6,
-    title: 'Master Mentor',
-    category: 'Mentorship',
-    tier: 'Platinum',
-    unlocked: false,
-    points: 300,
-    earnedDate: null,
-    icon: '🎓',
-    description: 'Complete 20 hours of peer or junior student mentorship.',
-  },
-];
 
-const RESUME_ACTIVITIES = [
-  {
-    id: 1,
-    role: 'Lead Organiser & Student Lead',
-    organization: 'IEEE Student Branch Chapter',
-    event: 'HackElite 2025 Hackathon',
-    category: 'Leadership & Management',
-    period: 'Mar 2025 – May 2025',
-    verified: true,
-  },
-  {
-    id: 2,
-    role: 'Participant & Runner-Up',
-    organization: 'IEEE Computer Society',
-    event: 'Cloud Computing Sprint',
-    category: 'Technical Skill',
-    period: 'Jun 2026',
-    verified: true,
-  },
-  {
-    id: 3,
-    role: 'WIE Ambassador',
-    organization: 'IEEE Women in Engineering',
-    event: 'STEM Outreach Programme',
-    category: 'Community & Mentorship',
-    period: 'Jul 2026',
-    verified: true,
-  },
-  {
-    id: 4,
-    role: 'Sub-Committee Member',
-    organization: 'Entrepreneurship Club',
-    event: 'Pitch Night Vol. 3',
-    category: 'Business & Soft Skills',
-    period: 'Jan 2026',
-    verified: true,
-  },
-];
+const authHeader = () => ({
+  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
+  'Content-Type': 'application/json',
+});
 
 export default function BadgePortfolio() {
   const [publicProfile, setPublicProfile] = useState(true);
-  const [currentPoints, setCurrentPoints] = useState(530);
-  const [badgeList, setBadgeList] = useState(BADGES);
-  const [activityList, setActivityList] = useState(RESUME_ACTIVITIES);
+  const [currentPoints, setCurrentPoints] = useState(0);
+  const [badgeList, setBadgeList] = useState([]);
+  const [activityList, setActivityList] = useState([]);
   const [downloading, setDownloading] = useState(false);
   const [snackOpen, setSnackOpen] = useState(false);
   const [snackMsg, setSnackMsg] = useState('');
@@ -153,7 +51,7 @@ export default function BadgePortfolio() {
   useEffect(() => {
     const fetchBadges = async () => {
       try {
-        const res = await fetch('/api/v1/portfolio/my-badges');
+        const res = await fetch('/api/v1/portfolio/my-badges', { headers: authHeader() });
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.data) {
@@ -178,7 +76,7 @@ export default function BadgePortfolio() {
     try {
       await fetch('/api/v1/portfolio/public-toggle', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeader(),
         body: JSON.stringify({ publicProfile: checked }),
       });
     } catch (err) {
@@ -189,7 +87,7 @@ export default function BadgePortfolio() {
   const handleDownload = async () => {
     setDownloading(true);
     try {
-      const res = await fetch('/api/v1/portfolio/export-pdf');
+      const res = await fetch('/api/v1/portfolio/export-pdf', { headers: authHeader() });
       if (res.ok) {
         const blob = await res.blob();
         const url = window.URL.createObjectURL(blob);

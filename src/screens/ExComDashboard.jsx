@@ -31,36 +31,11 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
 
-// Mock active recruitment drives
-const INITIAL_DRIVES = [
-  {
-    id: 1,
-    title: 'HackElite 2026 Organizing Committee',
-    roleType: 'OC Recruitment',
-    targetAudience: 'All Undergraduate Batches',
-    applicants: 34,
-    status: 'Active',
-    deadline: '2026-08-30',
-  },
-  {
-    id: 2,
-    title: 'IEEE CS Chapter Vice Chair & Secretary',
-    roleType: 'ExCom Vacancy',
-    targetAudience: 'CS / IT Batches (2nd & 3rd Year)',
-    applicants: 12,
-    status: 'Active',
-    deadline: '2026-09-10',
-  },
-  {
-    id: 3,
-    title: 'WIE Mentorship Programme Coordinators',
-    roleType: 'OC Recruitment',
-    targetAudience: 'Female Undergraduates',
-    applicants: 18,
-    status: 'Closed',
-    deadline: '2026-08-01',
-  },
-];
+// Auth helper
+const authHeader = () => ({
+  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
+  'Content-Type': 'application/json',
+});
 
 const STEPS = ['Basic Event Info', 'Target Audience & Skills', 'Flyer & Publish'];
 
@@ -76,7 +51,7 @@ export default function ExComDashboard() {
   });
 
   // Recruitment drives state
-  const [drives, setDrives] = useState(INITIAL_DRIVES);
+  const [drives, setDrives] = useState([]);
   const [excomStats, setExcomStats] = useState(null);
 
   // Boost promotion dialog state
@@ -90,7 +65,7 @@ export default function ExComDashboard() {
   useEffect(() => {
     const fetchExComStats = async () => {
       try {
-        const res = await fetch('/api/v1/excom/dashboard');
+        const res = await fetch('/api/v1/excom/dashboard', { headers: authHeader() });
         if (res.ok) {
           const json = await res.json();
           if (json.data) setExcomStats(json.data);
@@ -99,7 +74,19 @@ export default function ExComDashboard() {
         console.error('Error fetching ExCom dashboard:', err);
       }
     };
+    const fetchDrives = async () => {
+      try {
+        const res = await fetch('/api/v1/recruitment/drives', { headers: authHeader() });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data) setDrives(json.data);
+        }
+      } catch (err) {
+        console.error('Error fetching recruitment drives:', err);
+      }
+    };
     fetchExComStats();
+    fetchDrives();
   }, []);
 
   const showFeedback = (msg) => {
@@ -112,7 +99,7 @@ export default function ExComDashboard() {
       try {
         await fetch('/api/v1/excom/events', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeader(),
           body: JSON.stringify(eventData),
         });
       } catch (err) {
@@ -148,7 +135,15 @@ export default function ExComDashboard() {
     showFeedback(`Boost promotion activated for "${selectedDrive?.title}" targeting ${targetReach} students!`);
   };
 
-  const handleDeleteDrive = (id) => {
+  const handleDeleteDrive = async (id) => {
+    try {
+      await fetch(`/api/v1/recruitment/drives/${id}`, {
+        method: 'DELETE',
+        headers: authHeader(),
+      });
+    } catch (err) {
+      console.error('Error deleting drive:', err);
+    }
     setDrives(prev => prev.filter(d => d.id !== id));
     showFeedback('Recruitment drive removed.');
   };

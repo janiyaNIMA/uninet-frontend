@@ -24,6 +24,12 @@ import SearchIcon from '@mui/icons-material/Search';
 const CATEGORIES = ['All', 'workshop', 'hackathon', 'seminar', 'sports'];
 const MODULES = ['All Modules', 'Computer Science', 'Engineering', 'IT', 'Business', 'All Faculties'];
 
+// Auth helper
+const authHeader = () => ({
+  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
+  'Content-Type': 'application/json',
+});
+
 function matchColor(score) {
   if (score >= 90) return 'success';
   if (score >= 75) return 'primary';
@@ -49,7 +55,9 @@ export default function SmartFeed() {
       if (category !== 'All') params.append('category', category);
       if (module !== 'All Modules') params.append('module', module);
 
-      const response = await fetch(`/api/v1/feed?${params.toString()}`);
+      const response = await fetch(`/api/v1/feed?${params.toString()}`, {
+        headers: authHeader(),
+      });
       const json = await response.json();
 
       if (json.success) {
@@ -72,7 +80,7 @@ export default function SmartFeed() {
     try {
       const response = await fetch(`/api/v1/feed/events/${id}/register`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: authHeader(),
       });
       const json = await response.json();
 

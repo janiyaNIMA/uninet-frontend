@@ -22,43 +22,34 @@ import SchoolIcon from '@mui/icons-material/School';
 import EditIcon from '@mui/icons-material/Edit';
 import SaveIcon from '@mui/icons-material/Save';
 
+// Auth helper
+const authHeader = () => ({
+  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
+  'Content-Type': 'application/json',
+});
+
 export default function MyProfile() {
   const navigate = useNavigate();
 
   // Student Profile details
   const [studentInfo, setStudentInfo] = useState({
-    name: 'Jane Doe',
-    email: 'jane@wusl.ac.lk',
-    university: 'Wayamba University of Sri Lanka',
-    faculty: 'Faculty of Applied Sciences',
-    degreeStream: 'BSc (Hons) in Computer Science',
-    batch: 'Batch of 2022/23',
-    badgeTier: 'Gold',
-    totalPoints: 530,
+    name: '',
+    email: '',
+    university: '',
+    faculty: '',
+    degreeStream: '',
+    batch: '',
+    badgeTier: '',
+    totalPoints: 0,
     nextTierPoints: 600,
   });
 
   // Editable tags
-  const [skills, setSkills] = useState([
-    'Full-Stack Development',
-    'Cloud Computing',
-    'AI & Machine Learning',
-    'Leadership',
-    'Project Management',
-  ]);
+  const [skills, setSkills] = useState([]);
 
-  const [interests, setInterests] = useState([
-    'Hackathons',
-    'Open Source',
-    'WIE Leadership',
-    'UI/UX Design',
-  ]);
+  const [interests, setInterests] = useState([]);
 
-  const [academicModules, setAcademicModules] = useState([
-    'CS3102 - Web Engineering',
-    'CS3204 - Artificial Intelligence',
-    'CS3105 - Cloud Architecture',
-  ]);
+  const [academicModules, setAcademicModules] = useState([]);
 
   const [downloading, setDownloading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -68,7 +59,7 @@ export default function MyProfile() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await fetch('/api/v1/profile');
+        const res = await fetch('/api/v1/profile', { headers: authHeader() });
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.data) {
@@ -115,7 +106,7 @@ export default function MyProfile() {
     try {
       const res = await fetch('/api/v1/profile/tags', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeader(),
         body: JSON.stringify({ skills, interests, academicModules }),
       });
       if (res.ok) {

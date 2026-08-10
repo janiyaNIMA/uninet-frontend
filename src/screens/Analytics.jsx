@@ -38,58 +38,29 @@ import FemaleIcon from '@mui/icons-material/Female';
 import PeopleIcon from '@mui/icons-material/People';
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 
-// Fallback Data
-const REGISTRATION_ATTENDANCE_DATA = [
-  { event: 'Cloud Workshop', registrations: 120, attendance: 105 },
-  { event: 'HackElite 2025', registrations: 250, attendance: 230 },
-  { event: 'WIE Summit', registrations: 180, attendance: 165 },
-  { event: 'Sports Meet', registrations: 310, attendance: 290 },
-  { event: 'FOSS Sprint', registrations: 95, attendance: 88 },
-];
-
-const DIVERSITY_PIE_DATA = [
-  { name: 'Female Undergraduates', value: 42, color: '#9C27B0' },
-  { name: 'Male Undergraduates', value: 54, color: '#1976D2' },
-  { name: 'Other / Unspecified', value: 4, color: '#FF9800' },
-];
-
-const TRENDS_WEEKLY = [
-  { time: 'W1', engagements: 320 },
-  { time: 'W2', engagements: 450 },
-  { time: 'W3', engagements: 580 },
-  { time: 'W4', engagements: 710 },
-];
-
-const TRENDS_MONTHLY = [
-  { time: 'May', engagements: 1200 },
-  { time: 'Jun', engagements: 1850 },
-  { time: 'Jul', engagements: 2400 },
-  { time: 'Aug', engagements: 3100 },
-];
-
-const TRENDS_YEARLY = [
-  { time: '2024', engagements: 8500 },
-  { time: '2025', engagements: 14200 },
-  { time: '2026 (YTD)', engagements: 19800 },
-];
+// Auth helper
+const authHeader = () => ({
+  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
+  'Content-Type': 'application/json',
+});
 
 export default function Analytics() {
   const [dateRange, setDateRange] = useState('30d');
   const [trendView, setTrendView] = useState('monthly');
   const [summary, setSummary] = useState({
-    totalActiveStudents: 1480,
-    avgTurnoutPercent: 89.4,
-    wieFemaleParticipationPercent: 42.0,
-    totalEngagementPoints: 48250,
+    totalActiveStudents: 0,
+    avgTurnoutPercent: 0,
+    wieFemaleParticipationPercent: 0,
+    totalEngagementPoints: 0,
   });
-  const [regData, setRegData] = useState(REGISTRATION_ATTENDANCE_DATA);
-  const [diversityData, setDiversityData] = useState(DIVERSITY_PIE_DATA);
-  const [trendsMonthly, setTrendsMonthly] = useState(TRENDS_MONTHLY);
+  const [regData, setRegData] = useState([]);
+  const [diversityData, setDiversityData] = useState([]);
+  const [trendsMonthly, setTrendsMonthly] = useState([]);
 
   useEffect(() => {
     const fetchAnalytics = async () => {
       try {
-        const res = await fetch('/api/v1/analytics/dashboard');
+        const res = await fetch('/api/v1/analytics/dashboard', { headers: authHeader() });
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.data) {

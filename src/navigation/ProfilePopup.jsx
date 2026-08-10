@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Box from '@mui/material/Box';
@@ -13,32 +13,49 @@ import ListItemText from '@mui/material/ListItemText';
 import Divider from '@mui/material/Divider';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import SettingsIcon from '@mui/icons-material/Settings';
-import DescriptionIcon from '@mui/icons-material/Description';
+import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import LogoutIcon from '@mui/icons-material/Logout';
 
 export default function ProfilePopup({ anchorEl, open, onClose }) {
-  const navigate = useNavigate();
+  const navigate    = useNavigate();
+  const { user, logout, isSocietyLeader } = useAuth();
 
   const handleNav = (path) => {
     onClose();
     navigate(path);
   };
 
+  const handleLogout = () => {
+    onClose();
+    logout();
+    navigate('/login', { replace: true });
+  };
+
+  // Build initials from name
+  const initials = user?.name
+    ? user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+    : (user?.username?.[0] || '?').toUpperCase();
+
+  const roleLabel   = isSocietyLeader ? 'Society Leader' : 'Student';
+  const roleColor   = isSocietyLeader ? 'warning' : 'primary';
+
   return (
     <Menu
       anchorEl={anchorEl}
       open={open}
       onClose={onClose}
-      PaperProps={{ sx: { width: 260, mt: 1 } }}
+      PaperProps={{ sx: { width: 260, mt: 1, borderRadius: 3 } }}
     >
       {/* Profile Header */}
       <Box sx={{ px: 2, py: 1.5, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-        <Avatar sx={{ width: 48, height: 48 }}>JD</Avatar>
+        <Avatar sx={{ width: 48, height: 48, bgcolor: isSocietyLeader ? 'warning.main' : 'primary.main', fontWeight: 700 }}>
+          {initials}
+        </Avatar>
         <Box>
-          <Typography variant="subtitle2" fontWeight="bold">Jane Doe</Typography>
-          <Typography variant="caption" color="text.secondary">jane@wusl.ac.lk</Typography>
+          <Typography variant="subtitle2" fontWeight="bold">{user?.name || user?.username}</Typography>
+          <Typography variant="caption" color="text.secondary">{user?.email}</Typography>
           <Box mt={0.5}>
-            <Chip label="Gold Member" size="small" color="warning" />
+            <Chip label={roleLabel} size="small" color={roleColor} />
           </Box>
         </Box>
       </Box>
@@ -50,21 +67,21 @@ export default function ProfilePopup({ anchorEl, open, onClose }) {
           <ListItemIcon><AccountCircleIcon fontSize="small" /></ListItemIcon>
           <ListItemText primary="My Profile" />
         </ListItemButton>
+        <ListItemButton onClick={() => handleNav('/badges')}>
+          <ListItemIcon><EmojiEventsIcon fontSize="small" /></ListItemIcon>
+          <ListItemText primary="Badge Portfolio" />
+        </ListItemButton>
         <ListItemButton onClick={() => handleNav('/settings')}>
           <ListItemIcon><SettingsIcon fontSize="small" /></ListItemIcon>
           <ListItemText primary="Account Settings" />
-        </ListItemButton>
-        <ListItemButton onClick={() => handleNav('/badges')}>
-          <ListItemIcon><DescriptionIcon fontSize="small" /></ListItemIcon>
-          <ListItemText primary="My Portfolio" />
         </ListItemButton>
       </List>
 
       <Divider />
 
-      <MenuItem sx={{ color: 'error.main' }}>
+      <MenuItem onClick={handleLogout} sx={{ color: 'error.main', py: 1.2 }}>
         <ListItemIcon><LogoutIcon fontSize="small" color="error" /></ListItemIcon>
-        Logout
+        Sign Out
       </MenuItem>
     </Menu>
   );
