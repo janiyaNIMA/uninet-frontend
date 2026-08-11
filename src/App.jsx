@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import CssBaseline from '@mui/material/CssBaseline';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeContextProvider } from './context/ThemeContext';
 import AppLayout from './navigation/AppLayout';
 import LoginPage from './screens/LoginPage';
 import SmartFeed from './screens/SmartFeed';
@@ -51,8 +52,9 @@ function LoadingScreen() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <CssBaseline />
+    <ThemeContextProvider>
+      <AuthProvider>
+        <CssBaseline />
       <BrowserRouter>
         <Routes>
           {/* Public — only visible when NOT logged in */}
@@ -111,5 +113,6 @@ export default function App() {
         </Routes>
       </BrowserRouter>
     </AuthProvider>
+    </ThemeContextProvider>
   );
 }

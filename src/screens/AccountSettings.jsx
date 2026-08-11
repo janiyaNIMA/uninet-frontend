@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useThemeMode } from '../context/ThemeContext';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Card from '@mui/material/Card';
@@ -41,6 +42,8 @@ const authHeader = () => ({
 });
 
 export default function AccountSettings() {
+  const { mode, setMode } = useThemeMode();
+
   // 1. Personal Info state
   const [personalInfo, setPersonalInfo] = useState({
     fullName: '',
@@ -49,7 +52,6 @@ export default function AccountSettings() {
   });
 
   // 2. Theme state
-  const [themeMode, setThemeMode] = useState('light');
   const [contrastOption, setContrastOption] = useState('standard');
 
   // 3. Notification Toggles state
@@ -232,9 +234,9 @@ export default function AccountSettings() {
                 Theme Mode
               </FormLabel>
               <ToggleButtonGroup
-                value={themeMode}
+                value={mode}
                 exclusive
-                onChange={(e, val) => val && setThemeMode(val)}
+                onChange={(e, val) => val && setMode(val)}
                 color="primary"
                 size="small"
               >

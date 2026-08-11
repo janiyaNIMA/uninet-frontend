@@ -35,12 +35,12 @@ export default function Header({ onToggleSidebar }) {
           </IconButton>
 
           {/* Branding */}
-          <Typography variant="h6" noWrap sx={{ fontWeight: 'bold', mr: 3 }}>
+          <Typography variant="h6" noWrap sx={{ fontWeight: 'bold', mr: { xs: 1, sm: 3 }, fontSize: { xs: 18, sm: 20 } }}>
             Uninet
           </Typography>
 
           {/* Search bar */}
-          <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: 'action.hover', borderRadius: 1, px: 1, flex: 1, maxWidth: 400 }}>
+          <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', bgcolor: 'action.hover', borderRadius: 1, px: 1, flex: 1, maxWidth: 400 }}>
             <SearchIcon fontSize="small" sx={{ mr: 1, color: 'text.secondary' }} />
             <InputBase placeholder="Search events, societies…" fullWidth inputProps={{ 'aria-label': 'search' }} />
           </Box>

@@ -43,10 +43,11 @@ function SocietyCard({ society, onJoin, joined }) {
     <Card
       variant="outlined"
       sx={{
-        height: expanded ? 'auto' : 380,
+        minHeight: expanded ? 'auto' : 360,
+        height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        transition: 'height 0.2s ease-in-out',
+        transition: 'all 0.2s ease-in-out',
       }}
     >
       <CardHeader

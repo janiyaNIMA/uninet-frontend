@@ -123,7 +123,7 @@ export default function BadgePortfolio() {
           </Typography>
         </Box>
 
-        <Stack direction="row" alignItems="center" spacing={2}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={2} width={{ xs: '100%', sm: 'auto' }}>
           <FormControlLabel
             control={
               <Switch
@@ -134,16 +134,18 @@ export default function BadgePortfolio() {
             }
             label={
               <Typography variant="body2" fontWeight="medium">
-                Public Community Profile: {publicProfile ? 'Enabled' : 'Disabled'}
+                Public Profile: {publicProfile ? 'Enabled' : 'Disabled'}
               </Typography>
             }
           />
           <Button
             variant="contained"
             color="primary"
+            fullWidth={{ xs: true, sm: false }}
             startIcon={downloading ? <CircularProgress size={18} color="inherit" /> : <PictureAsPdfIcon />}
             disabled={downloading}
             onClick={handleDownload}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
           >
             {downloading ? 'Exporting PDF...' : 'Download Resume'}
           </Button>

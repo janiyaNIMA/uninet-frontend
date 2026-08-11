@@ -104,21 +104,21 @@ export default function SmartFeed() {
       </Typography>
 
       {/* Search & Filters */}
-      <Stack direction="row" spacing={2} mb={3} flexWrap="wrap">
+      <Stack direction="row" spacing={2} mb={3} flexWrap="wrap" useFlexGap sx={{ rowGap: 2 }}>
         <TextField
           id="smart-feed-search"
           placeholder="Search events or societies…"
           value={search}
           onChange={e => setSearch(e.target.value)}
           size="small"
-          sx={{ flex: 1 }}
+          sx={{ flex: { xs: '1 1 100%', sm: '1 1 240px' } }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment>
             ),
           }}
         />
-        <FormControl size="small" sx={{ minWidth: 160 }}>
+        <FormControl size="small" sx={{ flex: { xs: '1 1 calc(50% - 8px)', sm: '0 0 160px' }, minWidth: 120 }}>
           <InputLabel id="category-label">Category</InputLabel>
           <Select
             labelId="category-label"
@@ -130,7 +130,7 @@ export default function SmartFeed() {
             {CATEGORIES.map(c => <MenuItem key={c} value={c}>{c === 'All' ? 'All Categories' : c.charAt(0).toUpperCase() + c.slice(1)}</MenuItem>)}
           </Select>
         </FormControl>
-        <FormControl size="small" sx={{ minWidth: 180 }}>
+        <FormControl size="small" sx={{ flex: { xs: '1 1 calc(50% - 8px)', sm: '0 0 180px' }, minWidth: 140 }}>
           <InputLabel id="module-label">Module</InputLabel>
           <Select
             labelId="module-label"

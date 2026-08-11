@@ -173,14 +173,17 @@ export default function RecruitmentPipeline() {
           onChange={(e, val) => setTabValue(val)}
           indicatorColor="primary"
           textColor="primary"
+          variant="scrollable"
+          scrollButtons="auto"
+          allowScrollButtonsMobile
         >
-          <Tab label={`All Candidates (${candidatesState.length})`} />
-          <Tab label={`Direct Applicants (${candidatesState.filter(c => c.type === 'applicant').length})`} />
+          <Tab label={`All (${candidatesState.length})`} />
+          <Tab label={`Applicants (${candidatesState.filter(c => c.type === 'applicant').length})`} />
           <Tab
             label={
               <Stack direction="row" alignItems="center" spacing={0.5}>
                 <AutoAwesomeIcon fontSize="small" color="secondary" />
-                <span>AI-Matched Suggestions ({candidatesState.filter(c => c.type === 'ai_suggested').length})</span>
+                <span>AI Suggestions ({candidatesState.filter(c => c.type === 'ai_suggested').length})</span>
               </Stack>
             }
           />
