@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { fetchApi, authHeader } from '../utils/api';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Card from '@mui/material/Card';
@@ -23,12 +24,6 @@ import SearchIcon from '@mui/icons-material/Search';
 
 const CATEGORIES = ['All', 'workshop', 'hackathon', 'seminar', 'sports'];
 const MODULES = ['All Modules', 'Computer Science', 'Engineering', 'IT', 'Business', 'All Faculties'];
-
-// Auth helper
-const authHeader = () => ({
-  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
-  'Content-Type': 'application/json',
-});
 
 function matchColor(score) {
   if (score >= 90) return 'success';
@@ -55,7 +50,7 @@ export default function SmartFeed() {
       if (category !== 'All') params.append('category', category);
       if (module !== 'All Modules') params.append('module', module);
 
-      const response = await fetch(`/api/v1/feed?${params.toString()}`, {
+      const response = await fetchApi(`/feed?${params.toString()}`, {
         headers: authHeader(),
       });
       const json = await response.json();
@@ -78,7 +73,7 @@ export default function SmartFeed() {
 
   const handleRegister = async (id) => {
     try {
-      const response = await fetch(`/api/v1/feed/events/${id}/register`, {
+      const response = await fetchApi(`/feed/events/${id}/register`, {
         method: 'POST',
         headers: authHeader(),
       });

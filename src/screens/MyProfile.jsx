@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { fetchApi, authHeader } from '../utils/api';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
@@ -21,12 +22,6 @@ import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import SchoolIcon from '@mui/icons-material/School';
 import EditIcon from '@mui/icons-material/Edit';
 import SaveIcon from '@mui/icons-material/Save';
-
-// Auth helper
-const authHeader = () => ({
-  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
-  'Content-Type': 'application/json',
-});
 
 export default function MyProfile() {
   const navigate = useNavigate();
@@ -59,7 +54,7 @@ export default function MyProfile() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await fetch('/api/v1/profile', { headers: authHeader() });
+        const res = await fetchApi('/profile', { headers: authHeader() });
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.data) {
@@ -104,7 +99,7 @@ export default function MyProfile() {
   const handleSaveTags = async () => {
     setSaving(true);
     try {
-      const res = await fetch('/api/v1/profile/tags', {
+      const res = await fetchApi('/profile/tags', {
         method: 'PUT',
         headers: authHeader(),
         body: JSON.stringify({ skills, interests, academicModules }),

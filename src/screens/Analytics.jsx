@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { fetchApi, authHeader } from '../utils/api';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Card from '@mui/material/Card';
@@ -38,12 +39,6 @@ import FemaleIcon from '@mui/icons-material/Female';
 import PeopleIcon from '@mui/icons-material/People';
 import EventAvailableIcon from '@mui/icons-material/EventAvailable';
 
-// Auth helper
-const authHeader = () => ({
-  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
-  'Content-Type': 'application/json',
-});
-
 const DEFAULT_DIVERSITY_METRICS = [
   { name: 'Female Undergraduates', value: 40.0, color: '#9C27B0' },
   { name: 'Male Undergraduates', value: 56.0, color: '#1976D2' },
@@ -74,7 +69,7 @@ export default function Analytics() {
     const fetchAnalytics = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api/v1/analytics/dashboard?range=${dateRange}&trendView=${trendView}`, {
+        const res = await fetchApi(`/analytics/dashboard?range=${dateRange}&trendView=${trendView}`, {
           headers: authHeader(),
         });
         if (res.ok) {

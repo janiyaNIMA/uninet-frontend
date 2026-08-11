@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { fetchApi, authHeader } from '../utils/api';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Card from '@mui/material/Card';
@@ -20,12 +21,6 @@ import SendIcon from '@mui/icons-material/Send';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 
-// Auth helper
-const authHeader = () => ({
-  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
-  'Content-Type': 'application/json',
-});
-
 export default function RecruitmentPipeline() {
   const [tabValue, setTabValue] = useState(0); // 0: All Candidates, 1: Direct Applicants, 2: AI-Matched Suggestions
   const [candidatesState, setCandidatesState] = useState([]);
@@ -36,7 +31,7 @@ export default function RecruitmentPipeline() {
   useEffect(() => {
     const fetchCandidates = async () => {
       try {
-        const res = await fetch('/api/v1/recruitment/candidates', { headers: authHeader() });
+        const res = await fetchApi('/recruitment/candidates', { headers: authHeader() });
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.data && json.data.length > 0) {
@@ -66,7 +61,7 @@ export default function RecruitmentPipeline() {
     }
 
     try {
-      await fetch(`/api/v1/recruitment/candidates/${candidate.id}/dispatch-invite`, {
+      await fetchApi(`/recruitment/candidates/${candidate.id}/dispatch-invite`, {
         method: 'POST',
         headers: authHeader(),
       });

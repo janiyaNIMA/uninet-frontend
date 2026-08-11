@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useThemeMode } from '../context/ThemeContext';
+import { fetchApi, authHeader } from '../utils/api';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Card from '@mui/material/Card';
@@ -35,12 +36,6 @@ import SecurityIcon from '@mui/icons-material/Security';
 import LogoutIcon from '@mui/icons-material/Logout';
 import SaveIcon from '@mui/icons-material/Save';
 
-// Auth helper
-const authHeader = () => ({
-  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
-  'Content-Type': 'application/json',
-});
-
 export default function AccountSettings() {
   const { mode, setMode } = useThemeMode();
 
@@ -75,7 +70,7 @@ export default function AccountSettings() {
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const res = await fetch('/api/v1/settings/', { headers: authHeader() });
+        const res = await fetchApi('/settings/', { headers: authHeader() });
         if (res.ok) {
           const json = await res.json();
           if (json.settings) {
@@ -100,7 +95,7 @@ export default function AccountSettings() {
   const handleSavePersonalInfo = async (e) => {
     e.preventDefault();
     try {
-      await fetch('/api/v1/settings/', {
+      await fetchApi('/settings/', {
         method: 'PUT',
         headers: authHeader(),
         body: JSON.stringify({ personalInfo }),
@@ -125,7 +120,7 @@ export default function AccountSettings() {
     const updated = { ...notifications, [key]: !notifications[key] };
     setNotifications(updated);
     try {
-      await fetch('/api/v1/settings/', {
+      await fetchApi('/settings/', {
         method: 'PUT',
         headers: authHeader(),
         body: JSON.stringify({ notifications: updated }),

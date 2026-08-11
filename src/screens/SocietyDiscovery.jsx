@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { fetchApi, authHeader } from '../utils/api';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Card from '@mui/material/Card';
@@ -26,12 +27,6 @@ import SearchIcon from '@mui/icons-material/Search';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-
-// ── Auth helper ───────────────────────────────────────────────────────────────
-const authHeader = () => ({
-  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
-  'Content-Type': 'application/json',
-});
 
 const CATEGORIES = ['All', 'Technical', 'Inclusivity', 'Business', 'Sports'];
 
@@ -197,7 +192,7 @@ export default function SocietyDiscovery() {
         if (search) params.append('search', search);
         if (category !== 'All') params.append('category', category);
 
-        const res = await fetch(`/api/v1/societies?${params.toString()}`, {
+        const res = await fetchApi(`/societies?${params.toString()}`, {
           headers: authHeader(),
         });
         if (res.ok) {
@@ -232,7 +227,7 @@ export default function SocietyDiscovery() {
     setJoined(prev => ({ ...prev, [id]: true }));
 
     try {
-      const res = await fetch(`/api/v1/societies/${id}/apply`, {
+      const res = await fetchApi(`/societies/${id}/apply`, {
         method: 'POST',
         headers: authHeader(),
       });

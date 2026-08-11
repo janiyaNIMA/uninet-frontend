@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { fetchApi, authHeader } from '../utils/api';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
@@ -34,11 +35,6 @@ const TIERS = [
 ];
 
 
-const authHeader = () => ({
-  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
-  'Content-Type': 'application/json',
-});
-
 export default function BadgePortfolio() {
   const [publicProfile, setPublicProfile] = useState(true);
   const [currentPoints, setCurrentPoints] = useState(0);
@@ -51,7 +47,7 @@ export default function BadgePortfolio() {
   useEffect(() => {
     const fetchBadges = async () => {
       try {
-        const res = await fetch('/api/v1/portfolio/my-badges', { headers: authHeader() });
+        const res = await fetchApi('/portfolio/my-badges', { headers: authHeader() });
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.data) {
@@ -74,7 +70,7 @@ export default function BadgePortfolio() {
   const handleTogglePublic = async (checked) => {
     setPublicProfile(checked);
     try {
-      await fetch('/api/v1/portfolio/public-toggle', {
+      await fetchApi('/portfolio/public-toggle', {
         method: 'PATCH',
         headers: authHeader(),
         body: JSON.stringify({ publicProfile: checked }),
@@ -87,7 +83,7 @@ export default function BadgePortfolio() {
   const handleDownload = async () => {
     setDownloading(true);
     try {
-      const res = await fetch('/api/v1/portfolio/export-pdf', { headers: authHeader() });
+      const res = await fetchApi('/portfolio/export-pdf', { headers: authHeader() });
       if (res.ok) {
         const blob = await res.blob();
         const url = window.URL.createObjectURL(blob);

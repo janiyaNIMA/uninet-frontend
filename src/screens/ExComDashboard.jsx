@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { fetchApi, authHeader } from '../utils/api';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Card from '@mui/material/Card';
@@ -31,12 +32,6 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
 
-// Auth helper
-const authHeader = () => ({
-  'Authorization': `Bearer ${localStorage.getItem('uninet_token') || ''}`,
-  'Content-Type': 'application/json',
-});
-
 const STEPS = ['Basic Event Info', 'Target Audience & Skills', 'Flyer & Publish'];
 
 export default function ExComDashboard() {
@@ -65,7 +60,7 @@ export default function ExComDashboard() {
   useEffect(() => {
     const fetchExComStats = async () => {
       try {
-        const res = await fetch('/api/v1/excom/dashboard', { headers: authHeader() });
+        const res = await fetchApi('/excom/dashboard', { headers: authHeader() });
         if (res.ok) {
           const json = await res.json();
           if (json.data) setExcomStats(json.data);
@@ -76,7 +71,7 @@ export default function ExComDashboard() {
     };
     const fetchDrives = async () => {
       try {
-        const res = await fetch('/api/v1/recruitment/drives', { headers: authHeader() });
+        const res = await fetchApi('/recruitment/drives', { headers: authHeader() });
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.data) setDrives(json.data);
@@ -97,7 +92,7 @@ export default function ExComDashboard() {
   const handleNextStep = async () => {
     if (activeStep === STEPS.length - 1) {
       try {
-        await fetch('/api/v1/excom/events', {
+        await fetchApi('/excom/events', {
           method: 'POST',
           headers: authHeader(),
           body: JSON.stringify(eventData),
@@ -137,7 +132,7 @@ export default function ExComDashboard() {
 
   const handleDeleteDrive = async (id) => {
     try {
-      await fetch(`/api/v1/recruitment/drives/${id}`, {
+      await fetchApi(`/recruitment/drives/${id}`, {
         method: 'DELETE',
         headers: authHeader(),
       });
