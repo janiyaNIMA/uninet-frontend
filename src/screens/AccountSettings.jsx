@@ -131,32 +131,31 @@ export default function AccountSettings() {
     showFeedback('Notification preferences updated!');
   };
 
-
   return (
-    <Box>
+    <Box sx={{ pb: 4 }}>
       {/* Page Title */}
-      <Typography variant="h5" fontWeight="bold" gutterBottom>
+      <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: -0.5 }} gutterBottom>
         Account Settings
       </Typography>
-      <Typography variant="body2" color="text.secondary" mb={3}>
+      <Typography variant="body2" color="text.secondary" mb={3.5}>
         Customize your profile details, site appearance, notification filters, and account security.
       </Typography>
 
       {/* ── 1. Personal Information Editor ─────────────────────────────────── */}
-      <Card variant="outlined" sx={{ mb: 3 }}>
-        <CardContent sx={{ p: 3 }}>
+      <Card variant="outlined" sx={{ mb: 3.5, borderRadius: 3 }}>
+        <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
           <Typography variant="h6" fontWeight="bold" gutterBottom>
             Personal Information
           </Typography>
-          <Typography variant="body2" color="text.secondary" mb={3}>
+          <Typography variant="body2" color="text.secondary" mb={3.5}>
             Update your profile photo, email address, and contact number.
           </Typography>
 
           <form onSubmit={handleSavePersonalInfo}>
-            <Grid container spacing={3} alignItems="center">
+            <Grid container spacing={3.5} alignItems="center">
               <Grid item xs={12} sm={3} display="flex" justifyContent="center">
                 <Box sx={{ position: 'relative' }}>
-                  <Avatar sx={{ width: 96, height: 96, bgcolor: 'primary.main', fontSize: 36, fontWeight: 'bold' }}>
+                  <Avatar sx={{ width: 100, height: 100, bgcolor: 'primary.main', fontSize: 38, fontWeight: 'bold' }}>
                     JD
                   </Avatar>
                   <IconButton
@@ -168,7 +167,7 @@ export default function AccountSettings() {
                       bottom: 0,
                       right: 0,
                       bgcolor: 'background.paper',
-                      boxShadow: 2,
+                      boxShadow: 3,
                       '&:hover': { bgcolor: 'action.hover' },
                     }}
                   >
@@ -179,7 +178,7 @@ export default function AccountSettings() {
               </Grid>
 
               <Grid item xs={12} sm={9}>
-                <Stack spacing={2}>
+                <Stack spacing={2.5}>
                   <TextField
                     label="Full Name"
                     value={personalInfo.fullName}
@@ -201,8 +200,8 @@ export default function AccountSettings() {
                     fullWidth
                     size="small"
                   />
-                  <Box display="flex" justifyContent="flex-end">
-                    <Button type="submit" variant="contained" startIcon={<SaveIcon />}>
+                  <Box display="flex" justifyContent="flex-end" pt={1}>
+                    <Button type="submit" variant="contained" startIcon={<SaveIcon />} sx={{ px: 3, py: 1, fontWeight: 700, borderRadius: 2, textTransform: 'none' }}>
                       Save Info
                     </Button>
                   </Box>
@@ -214,18 +213,18 @@ export default function AccountSettings() {
       </Card>
 
       {/* ── 2. Theme & Appearance Controls ────────────────────────────────── */}
-      <Card variant="outlined" sx={{ mb: 3 }}>
-        <CardContent sx={{ p: 3 }}>
+      <Card variant="outlined" sx={{ mb: 3.5, borderRadius: 3 }}>
+        <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
           <Typography variant="h6" fontWeight="bold" gutterBottom>
             Site Theme & Appearance Controls
           </Typography>
-          <Typography variant="body2" color="text.secondary" mb={3}>
+          <Typography variant="body2" color="text.secondary" mb={3.5}>
             Select your preferred display theme and contrast settings.
           </Typography>
 
-          <Stack spacing={3}>
+          <Stack spacing={3.5}>
             <Box>
-              <FormLabel component="legend" sx={{ fontWeight: 'bold', mb: 1 }}>
+              <FormLabel component="legend" sx={{ fontWeight: 'bold', mb: 1.5 }}>
                 Theme Mode
               </FormLabel>
               <ToggleButtonGroup
@@ -235,13 +234,13 @@ export default function AccountSettings() {
                 color="primary"
                 size="small"
               >
-                <ToggleButton value="light">
+                <ToggleButton value="light" sx={{ px: 2, py: 1 }}>
                   <LightModeIcon sx={{ mr: 1 }} /> Light Mode
                 </ToggleButton>
-                <ToggleButton value="dark">
+                <ToggleButton value="dark" sx={{ px: 2, py: 1 }}>
                   <DarkModeIcon sx={{ mr: 1 }} /> Dark Mode
                 </ToggleButton>
-                <ToggleButton value="system">
+                <ToggleButton value="system" sx={{ px: 2, py: 1 }}>
                   <SettingsBrightnessIcon sx={{ mr: 1 }} /> System Default
                 </ToggleButton>
               </ToggleButtonGroup>
@@ -265,20 +264,21 @@ export default function AccountSettings() {
       </Card>
 
       {/* ── 3. Notification Preferences ────────────────────────────────────── */}
-      <Card variant="outlined" sx={{ mb: 3 }}>
-        <CardContent sx={{ p: 3 }}>
+      <Card variant="outlined" sx={{ mb: 3.5, borderRadius: 3 }}>
+        <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
           <Typography variant="h6" fontWeight="bold" gutterBottom>
             Notification Preferences
           </Typography>
-          <Typography variant="body2" color="text.secondary" mb={2}>
+          <Typography variant="body2" color="text.secondary" mb={2.5}>
             Manage how you receive updates and campus broadcasts.
           </Typography>
 
           <List disablePadding>
-            <ListItem sx={{ px: 0 }}>
+            <ListItem sx={{ px: 0, py: 1.5 }}>
               <ListItemText
                 primary="In-App Alerts"
                 secondary="Receive real-time notifications for society updates and event reminders."
+                primaryTypographyProps={{ fontWeight: 600 }}
               />
               <Switch
                 edge="end"
@@ -288,10 +288,11 @@ export default function AccountSettings() {
             </ListItem>
             <Divider />
 
-            <ListItem sx={{ px: 0 }}>
+            <ListItem sx={{ px: 0, py: 1.5 }}>
               <ListItemText
                 primary="Email Updates"
                 secondary="Receive daily or weekly summary digests of upcoming hackathons and workshops."
+                primaryTypographyProps={{ fontWeight: 600 }}
               />
               <Switch
                 edge="end"
@@ -301,10 +302,11 @@ export default function AccountSettings() {
             </ListItem>
             <Divider />
 
-            <ListItem sx={{ px: 0 }}>
+            <ListItem sx={{ px: 0, py: 1.5 }}>
               <ListItemText
                 primary="Society Recruitment Notifications"
                 secondary="Get notified when societies open Executive or Organizing Committee recruitment drives."
+                primaryTypographyProps={{ fontWeight: 600 }}
               />
               <Switch
                 edge="end"
@@ -314,10 +316,11 @@ export default function AccountSettings() {
             </ListItem>
             <Divider />
 
-            <ListItem sx={{ px: 0 }}>
+            <ListItem sx={{ px: 0, py: 1.5 }}>
               <ListItemText
                 primary="Society Broadcasts"
                 secondary="Allow society admins to send important announcements directly to your Smart Feed."
+                primaryTypographyProps={{ fontWeight: 600 }}
               />
               <Switch
                 edge="end"
@@ -330,22 +333,22 @@ export default function AccountSettings() {
       </Card>
 
       {/* ── 4. Account Security ────────────────────────────────────────────── */}
-      <Card variant="outlined" sx={{ mb: 3 }}>
-        <CardContent sx={{ p: 3 }}>
+      <Card variant="outlined" sx={{ mb: 3.5, borderRadius: 3 }}>
+        <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
           <Typography variant="h6" fontWeight="bold" gutterBottom>
             Account Security & Sessions
           </Typography>
 
-          <Accordion variant="outlined" sx={{ mt: 2 }}>
+          <Accordion variant="outlined" sx={{ mt: 2, borderRadius: 2 }}>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Stack direction="row" alignItems="center" spacing={1}>
+              <Stack direction="row" alignItems="center" spacing={1.5}>
                 <SecurityIcon color="primary" fontSize="small" />
-                <Typography fontWeight="medium">Password Modification Tools</Typography>
+                <Typography fontWeight="bold">Password Modification Tools</Typography>
               </Stack>
             </AccordionSummary>
-            <AccordionDetails>
+            <AccordionDetails sx={{ p: 2.5 }}>
               <form onSubmit={handleSavePassword}>
-                <Stack spacing={2} sx={{ maxWidth: 400 }}>
+                <Stack spacing={2.5} sx={{ maxWidth: 420 }}>
                   <TextField
                     label="Current Password"
                     type="password"
@@ -370,7 +373,7 @@ export default function AccountSettings() {
                     onChange={e => setPasswords({ ...passwords, confirmPassword: e.target.value })}
                     required
                   />
-                  <Button type="submit" variant="contained" color="primary">
+                  <Button type="submit" variant="contained" color="primary" sx={{ py: 1, fontWeight: 700, borderRadius: 2, textTransform: 'none' }}>
                     Update Password
                   </Button>
                 </Stack>
@@ -378,22 +381,22 @@ export default function AccountSettings() {
             </AccordionDetails>
           </Accordion>
 
-          <Accordion variant="outlined" sx={{ mt: 1 }}>
+          <Accordion variant="outlined" sx={{ mt: 1.5, borderRadius: 2 }}>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography fontWeight="medium">Active Sessions Manager</Typography>
+              <Typography fontWeight="bold">Active Sessions Manager</Typography>
             </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant="body2" color="text.secondary" mb={1}>
+            <AccordionDetails sx={{ p: 2.5 }}>
+              <Typography variant="body2" color="text.secondary" mb={1.5}>
                 Current Active Session: <strong>Chrome on Linux (This Device)</strong> — Wayamba University IP
               </Typography>
-              <Button size="small" variant="outlined" color="warning">
+              <Button size="small" variant="outlined" color="warning" sx={{ textTransform: 'none', fontWeight: 600 }}>
                 Terminate Other Sessions
               </Button>
             </AccordionDetails>
           </Accordion>
 
-          <Box mt={3} pt={2} sx={{ borderTop: 1, borderColor: 'divider' }}>
-            <Button variant="outlined" color="error" startIcon={<LogoutIcon />}>
+          <Box mt={3.5} pt={2.5} sx={{ borderTop: 1, borderColor: 'divider' }}>
+            <Button variant="outlined" color="error" startIcon={<LogoutIcon />} sx={{ px: 2.5, py: 1, fontWeight: 700, borderRadius: 2, textTransform: 'none' }}>
               Secure Account Logout
             </Button>
           </Box>

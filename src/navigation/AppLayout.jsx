@@ -42,13 +42,14 @@ export default function AppLayout() {
           component="main"
           sx={{
             flexGrow: 1,
-            p: { xs: 2, sm: 3 },
+            p: { xs: 2.5, sm: 3.5, md: 4.5 },
             width: mainWidth,
             maxWidth: '100%',
             transition: 'width 0.2s',
             boxSizing: 'border-box',
           }}
         >
+
           <Outlet />
         </Box>
       </Box>

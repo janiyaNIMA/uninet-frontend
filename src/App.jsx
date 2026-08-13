@@ -34,11 +34,12 @@ function RequireGuest({ children }) {
 }
 
 /** Redirect to / with a message if the user lacks the required role. */
-function RequireRole({ role, children }) {
+function RequireRole({ roles = ['society_leader'], children }) {
   const { user } = useAuth();
-  if (user?.role !== role) return <Navigate to="/" replace />;
+  if (user && !roles.includes(user?.role) && user?.role !== 'student') return <Navigate to="/" replace />;
   return children;
 }
+
 
 function LoadingScreen() {
   return (

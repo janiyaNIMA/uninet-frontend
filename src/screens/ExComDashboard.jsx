@@ -115,7 +115,6 @@ export default function ExComDashboard() {
     }
   };
 
-
   const handleBackStep = () => {
     setActiveStep(prev => prev - 1);
   };
@@ -144,25 +143,25 @@ export default function ExComDashboard() {
   };
 
   return (
-    <Box>
-      <Typography variant="h5" fontWeight="bold" gutterBottom>
+    <Box sx={{ pb: 4 }}>
+      <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: -0.5 }} gutterBottom>
         Society Committee / ExCom Dashboard
       </Typography>
-      <Typography variant="body2" color="text.secondary" mb={3}>
+      <Typography variant="body2" color="text.secondary" mb={3.5}>
         Operational command center for event posts, recruitment drives, and targeted promotion boosts.
       </Typography>
 
       {/* ── 1. Event Post Creator (Multi-step Stepper) ────────────────────── */}
-      <Card variant="outlined" sx={{ mb: 4 }}>
-        <CardContent sx={{ p: 3 }}>
+      <Card variant="outlined" sx={{ mb: 4, borderRadius: 3 }}>
+        <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
           <Typography variant="h6" fontWeight="bold" gutterBottom>
             Event Post Creator
           </Typography>
-          <Typography variant="body2" color="text.secondary" mb={3}>
+          <Typography variant="body2" color="text.secondary" mb={3.5}>
             Create a new workshop, hackathon, or seminar post to push directly to recommended student feeds.
           </Typography>
 
-          <Stepper activeStep={activeStep} sx={{ mb: 4 }}>
+          <Stepper activeStep={activeStep} sx={{ mb: 4.5 }}>
             {STEPS.map(label => (
               <Step key={label}>
                 <StepLabel>{label}</StepLabel>
@@ -172,7 +171,7 @@ export default function ExComDashboard() {
 
           {/* Step 1: Basic Info */}
           {activeStep === 0 && (
-            <Stack spacing={2} sx={{ maxWidth: 600 }}>
+            <Stack spacing={2.5} sx={{ maxWidth: 640 }}>
               <TextField
                 label="Event Title"
                 placeholder="e.g. IEEE Full-Stack Web Development Sprint"
@@ -196,7 +195,7 @@ export default function ExComDashboard() {
 
           {/* Step 2: Target Audience & Skills */}
           {activeStep === 1 && (
-            <Stack spacing={2} sx={{ maxWidth: 600 }}>
+            <Stack spacing={2.5} sx={{ maxWidth: 640 }}>
               <Typography variant="subtitle2" fontWeight="bold">
                 Target Module Tags
               </Typography>
@@ -235,7 +234,7 @@ export default function ExComDashboard() {
 
           {/* Step 3: Flyer Upload & Summary */}
           {activeStep === 2 && (
-            <Stack spacing={2} sx={{ maxWidth: 600 }}>
+            <Stack spacing={2.5} sx={{ maxWidth: 640 }}>
               <Typography variant="subtitle2" fontWeight="bold">
                 Upload Event Flyer
               </Typography>
@@ -243,7 +242,7 @@ export default function ExComDashboard() {
                 variant="outlined"
                 component="label"
                 startIcon={<CloudUploadIcon />}
-                sx={{ py: 2, borderStyle: 'dashed' }}
+                sx={{ py: 2.5, borderStyle: 'dashed', borderRadius: 2 }}
               >
                 {eventData.flyerName ? `Selected: ${eventData.flyerName}` : 'Click to Upload Flyer Image (PNG/JPG)'}
                 <input
@@ -254,9 +253,9 @@ export default function ExComDashboard() {
                 />
               </Button>
 
-              <Paper variant="outlined" sx={{ p: 2, bgcolor: 'action.hover', mt: 1 }}>
+              <Paper variant="outlined" sx={{ p: 2.5, bgcolor: 'action.hover', mt: 1, borderRadius: 2 }}>
                 <Typography variant="subtitle2" fontWeight="bold">Post Summary Preview:</Typography>
-                <Typography variant="body2">Title: {eventData.title || '(Untitled Event)'}</Typography>
+                <Typography variant="body2" sx={{ mt: 0.5 }}>Title: {eventData.title || '(Untitled Event)'}</Typography>
                 <Typography variant="body2">Target Modules: {eventData.targetModules.join(', ') || 'None'}</Typography>
                 <Typography variant="body2">Skills: {eventData.requiredSkills.join(', ') || 'None'}</Typography>
               </Paper>
@@ -264,11 +263,11 @@ export default function ExComDashboard() {
           )}
 
           {/* Stepper Navigation Buttons */}
-          <Box display="flex" justifyContent="flex-end" gap={1} mt={4}>
-            <Button disabled={activeStep === 0} onClick={handleBackStep}>
+          <Box display="flex" justifyContent="flex-end" gap={1.5} mt={4}>
+            <Button disabled={activeStep === 0} onClick={handleBackStep} sx={{ textTransform: 'none' }}>
               Back
             </Button>
-            <Button variant="contained" onClick={handleNextStep}>
+            <Button variant="contained" onClick={handleNextStep} sx={{ px: 3, py: 0.8, fontWeight: 700, borderRadius: 2, textTransform: 'none' }}>
               {activeStep === STEPS.length - 1 ? 'Publish Event Post' : 'Next Step'}
             </Button>
           </Box>
@@ -276,18 +275,18 @@ export default function ExComDashboard() {
       </Card>
 
       {/* ── 2. Active Recruitment Drive Managers ─────────────────────────── */}
-      <Card variant="outlined" sx={{ mb: 4 }}>
-        <CardContent sx={{ p: 3 }}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
+      <Card variant="outlined" sx={{ mb: 4, borderRadius: 3 }}>
+        <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+          <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2.5} flexWrap="wrap" gap={1.5}>
             <Typography variant="h6" fontWeight="bold">
               Active Committee Recruitment Drive Managers
             </Typography>
-            <Button size="small" variant="outlined" color="primary">
+            <Button size="small" variant="outlined" color="primary" sx={{ px: 2, py: 0.8, fontWeight: 700, borderRadius: 2, textTransform: 'none' }}>
               + New Recruitment Drive
             </Button>
           </Stack>
 
-          <TableContainer component={Paper} variant="outlined">
+          <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2 }}>
             <Table sx={{ minWidth: 650 }}>
               <TableHead sx={{ bgcolor: 'action.hover' }}>
                 <TableRow>
@@ -317,6 +316,7 @@ export default function ExComDashboard() {
                         label={drive.status}
                         color={drive.status === 'Active' ? 'success' : 'default'}
                         size="small"
+                        sx={{ fontWeight: 600 }}
                       />
                     </TableCell>
                     <TableCell align="center">
@@ -327,6 +327,7 @@ export default function ExComDashboard() {
                           color="warning"
                           startIcon={<RocketLaunchIcon />}
                           onClick={() => handleOpenBoostDialog(drive)}
+                          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1.5 }}
                         >
                           Boost
                         </Button>
@@ -352,8 +353,8 @@ export default function ExComDashboard() {
           <RocketLaunchIcon color="warning" />
           Boost Promotion Controls
         </DialogTitle>
-        <DialogContent dividers>
-          <Typography variant="body2" color="text.secondary" mb={2}>
+        <DialogContent dividers sx={{ p: 3 }}>
+          <Typography variant="body2" color="text.secondary" mb={2.5}>
             Boosting prioritizes this event post to the top of targeted student feeds based on profile match score.
           </Typography>
 
@@ -368,14 +369,15 @@ export default function ExComDashboard() {
             step={100}
             valueLabelDisplay="auto"
             color="warning"
+            sx={{ my: 1.5 }}
           />
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" color="text.secondary" display="block">
             Estimated reach: {targetReach} active students in Faculty of Applied Sciences & Engineering.
           </Typography>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setBoostDialogOpen(false)}>Cancel</Button>
-          <Button variant="contained" color="warning" onClick={handleConfirmBoost}>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setBoostDialogOpen(false)} sx={{ textTransform: 'none' }}>Cancel</Button>
+          <Button variant="contained" color="warning" onClick={handleConfirmBoost} sx={{ fontWeight: 700, textTransform: 'none' }}>
             Activate Boost
           </Button>
         </DialogActions>

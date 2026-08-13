@@ -20,7 +20,6 @@ import Alert from '@mui/material/Alert';
 import DownloadIcon from '@mui/icons-material/Download';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import SchoolIcon from '@mui/icons-material/School';
-import EditIcon from '@mui/icons-material/Edit';
 import SaveIcon from '@mui/icons-material/Save';
 
 export default function MyProfile() {
@@ -41,9 +40,7 @@ export default function MyProfile() {
 
   // Editable tags
   const [skills, setSkills] = useState([]);
-
   const [interests, setInterests] = useState([]);
-
   const [academicModules, setAcademicModules] = useState([]);
 
   const [downloading, setDownloading] = useState(false);
@@ -93,7 +90,7 @@ export default function MyProfile() {
     setTimeout(() => {
       setDownloading(false);
       navigate('/badges');
-    }, 1000);
+    }, 800);
   };
 
   const handleSaveTags = async () => {
@@ -117,41 +114,41 @@ export default function MyProfile() {
     setSnackOpen(true);
   };
 
-
   return (
-    <Box>
+    <Box sx={{ pb: 4 }}>
       {/* Page Header */}
-      <Typography variant="h5" fontWeight="bold" gutterBottom>
+      <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: -0.5 }} gutterBottom>
         My Profile
       </Typography>
-      <Typography variant="body2" color="text.secondary" mb={3}>
+      <Typography variant="body2" color="text.secondary" mb={3.5}>
         Centralized smart profile management and co-curricular summary.
       </Typography>
 
       {/* ── Student Header Card ────────────────────────────────────────────── */}
-      <Card variant="outlined" sx={{ mb: 3 }}>
+      <Card variant="outlined" sx={{ mb: 3.5, borderRadius: 3 }}>
         <CardHeader
+          sx={{ p: { xs: 2.5, sm: 3.5 } }}
           avatar={
-            <Avatar sx={{ width: 64, height: 64, bgcolor: 'primary.main', fontSize: 24, fontWeight: 'bold' }}>
-              JD
+            <Avatar sx={{ width: 68, height: 68, bgcolor: 'primary.main', fontSize: 26, fontWeight: 'bold' }}>
+              {studentInfo.name ? studentInfo.name.split(' ').map(n => n[0]).join('').slice(0, 2) : 'JD'}
             </Avatar>
           }
           title={
-            <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap">
-              <Typography variant="h6" fontWeight="bold">
+            <Stack direction="row" alignItems="center" spacing={1.2} flexWrap="wrap" mb={0.5}>
+              <Typography variant="h5" fontWeight="bold">
                 {studentInfo.name}
               </Typography>
-              <Chip label={studentInfo.batch} size="small" color="primary" variant="outlined" />
-              <Chip label={`${studentInfo.badgeTier} Member`} size="small" color="warning" />
+              <Chip label={studentInfo.batch} size="small" color="primary" variant="outlined" sx={{ fontWeight: 600 }} />
+              <Chip label={`${studentInfo.badgeTier} Member`} size="small" color="warning" sx={{ fontWeight: 700 }} />
             </Stack>
           }
           subheader={
             <Box mt={0.5}>
-              <Stack direction="row" alignItems="center" spacing={0.5} color="text.secondary">
+              <Stack direction="row" alignItems="center" spacing={0.8} color="text.secondary">
                 <SchoolIcon fontSize="small" />
-                <Typography variant="body2">{studentInfo.university}</Typography>
+                <Typography variant="body2" fontWeight={500}>{studentInfo.university}</Typography>
               </Stack>
-              <Typography variant="body2" color="text.secondary" mt={0.25}>
+              <Typography variant="body2" color="text.secondary" mt={0.5}>
                 {studentInfo.faculty} · {studentInfo.degreeStream}
               </Typography>
             </Box>
@@ -160,16 +157,16 @@ export default function MyProfile() {
       </Card>
 
       {/* ── Badge Status & Engagement Summary ─────────────────────────────── */}
-      <Paper variant="outlined" sx={{ p: 3, mb: 3 }}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1.5} flexWrap="wrap" gap={2}>
-          <Stack direction="row" alignItems="center" spacing={1.5}>
-            <WorkspacePremiumIcon sx={{ color: '#FFD700', fontSize: 36 }} />
+      <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3.5 }, mb: 3.5, borderRadius: 3 }}>
+        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2} flexWrap="wrap" gap={2}>
+          <Stack direction="row" alignItems="center" spacing={2}>
+            <WorkspacePremiumIcon sx={{ color: '#FFD700', fontSize: 40 }} />
             <Box>
               <Typography variant="subtitle1" fontWeight="bold">
                 Badge Tier: {studentInfo.badgeTier} Level
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Total Engagement Points: <strong>{studentInfo.totalPoints} pts</strong>
+                Total Engagement Points: <strong style={{ color: '#FFD700' }}>{studentInfo.totalPoints} pts</strong>
               </Typography>
             </Box>
           </Stack>
@@ -180,23 +177,24 @@ export default function MyProfile() {
             startIcon={downloading ? <CircularProgress size={18} color="inherit" /> : <DownloadIcon />}
             disabled={downloading}
             onClick={handleDownloadPortfolio}
+            sx={{ px: 2.5, py: 1, fontWeight: 700, borderRadius: 2, textTransform: 'none' }}
           >
             {downloading ? 'Navigating...' : 'View / Export Portfolio'}
           </Button>
         </Stack>
 
-        <Box sx={{ width: '100%', mt: 2 }}>
-          <LinearProgress variant="determinate" value={progressPercent} sx={{ height: 8, borderRadius: 4 }} />
-          <Typography variant="caption" color="text.secondary" align="right" display="block" mt={0.5}>
+        <Box sx={{ width: '100%', mt: 2.5 }}>
+          <LinearProgress variant="determinate" value={progressPercent} sx={{ height: 10, borderRadius: 5 }} />
+          <Typography variant="caption" color="text.secondary" align="right" display="block" mt={0.8} fontWeight={500}>
             {studentInfo.nextTierPoints - studentInfo.totalPoints} pts remaining to reach Platinum Level ({progressPercent}%)
           </Typography>
         </Box>
       </Paper>
 
       {/* ── Editable Tags Section (Skills, Interests, Modules) ───────────────── */}
-      <Card variant="outlined" sx={{ mb: 3 }}>
-        <CardContent sx={{ p: 3 }}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
+      <Card variant="outlined" sx={{ mb: 3.5, borderRadius: 3 }}>
+        <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+          <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2} flexWrap="wrap" gap={1.5}>
             <Typography variant="h6" fontWeight="bold">
               Profile Tags & Competencies
             </Typography>
@@ -207,17 +205,18 @@ export default function MyProfile() {
               startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <SaveIcon />}
               disabled={saving}
               onClick={handleSaveTags}
+              sx={{ px: 2.5, py: 0.8, fontWeight: 700, borderRadius: 2, textTransform: 'none' }}
             >
               {saving ? 'Saving...' : 'Save Profile Tags'}
             </Button>
           </Stack>
 
-          <Typography variant="body2" color="text.secondary" mb={3}>
+          <Typography variant="body2" color="text.secondary" mb={3.5}>
             These tags are used by the AI Recommender Engine to customize your Smart Feed and society recommendations.
           </Typography>
 
           {/* Technical & Soft Skills */}
-          <Box mb={3}>
+          <Box mb={3.5}>
             <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
               Skills & Competencies
             </Typography>
@@ -245,6 +244,7 @@ export default function MyProfile() {
                     variant="outlined"
                     {...getTagProps({ index })}
                     key={option}
+                    sx={{ my: 0.5, mx: 0.2 }}
                   />
                 ))
               }
@@ -259,7 +259,7 @@ export default function MyProfile() {
           </Box>
 
           {/* Interests */}
-          <Box mb={3}>
+          <Box mb={3.5}>
             <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
               Personal & Co-Curricular Interests
             </Typography>
@@ -286,6 +286,7 @@ export default function MyProfile() {
                     variant="outlined"
                     {...getTagProps({ index })}
                     key={option}
+                    sx={{ my: 0.5, mx: 0.2 }}
                   />
                 ))
               }
@@ -324,6 +325,7 @@ export default function MyProfile() {
                     variant="outlined"
                     {...getTagProps({ index })}
                     key={option}
+                    sx={{ my: 0.5, mx: 0.2 }}
                   />
                 ))
               }

@@ -38,16 +38,22 @@ function SocietyCard({ society, onJoin, joined }) {
     <Card
       variant="outlined"
       sx={{
-        minHeight: expanded ? 'auto' : 360,
+        minHeight: expanded ? 'auto' : 380,
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        transition: 'all 0.2s ease-in-out',
+        borderRadius: 3,
+        transition: 'all 0.25s ease-in-out',
+        '&:hover': {
+          boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
+          transform: 'translateY(-2px)'
+        }
       }}
     >
       <CardHeader
+        sx={{ p: 2.5, pb: 1.5 }}
         avatar={
-          <Avatar sx={{ bgcolor: society.color, fontWeight: 'bold' }}>
+          <Avatar sx={{ bgcolor: society.color, fontWeight: 'bold', width: 44, height: 44 }}>
             {(() => {
               const parts = (society.shortName || society.name).split(' ');
               const tag = parts[parts.length - 1];
@@ -57,7 +63,7 @@ function SocietyCard({ society, onJoin, joined }) {
         }
         title={<Typography variant="subtitle1" fontWeight="bold">{society.name}</Typography>}
         subheader={
-          <Stack direction="row" spacing={0.5} mt={0.5} flexWrap="wrap">
+          <Stack direction="row" spacing={0.8} mt={0.8} flexWrap="wrap" useFlexGap sx={{ rowGap: 0.5 }}>
             <Chip label={society.category} size="small" variant="outlined" />
             <Chip label={`${society.memberCount || 100} members`} size="small" variant="outlined" />
             {society.isWIE && <Chip label="WIE" size="small" color="secondary" />}
@@ -65,99 +71,100 @@ function SocietyCard({ society, onJoin, joined }) {
         }
       />
 
-      <CardContent sx={{ flex: 1, pt: 0 }}>
-        <Typography variant="body2" color="text.secondary" mb={1.5}>
+      <CardContent sx={{ flex: 1, px: 2.5, py: 1.5 }}>
+        <Typography variant="body2" color="text.secondary" mb={2} sx={{ lineHeight: 1.6 }}>
           {society.description}
         </Typography>
 
         {/* ExCom Avatars */}
         {society.excom && (
-          <>
-            <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>
+          <Box mb={2}>
+            <Typography variant="caption" color="text.secondary" display="block" fontWeight={600} mb={0.8}>
               Executive Committee
             </Typography>
-            <AvatarGroup max={4} sx={{ justifyContent: 'flex-start', mb: 1.5,
-              '& .MuiAvatar-root': { width: 28, height: 28, fontSize: 11 } }}>
+            <AvatarGroup max={4} sx={{ justifyContent: 'flex-start',
+              '& .MuiAvatar-root': { width: 30, height: 30, fontSize: 12 } }}>
               {society.excom.map(m => (
-                <Avatar key={m.name} sx={{ width: 28, height: 28, fontSize: 12, bgcolor: society.color }}>
+                <Avatar key={m.name} sx={{ width: 30, height: 30, fontSize: 12, bgcolor: society.color }}>
                   {m.initials}
                 </Avatar>
               ))}
             </AvatarGroup>
-          </>
+          </Box>
         )}
 
         {/* Skills chips */}
         {society.skills && (
-          <>
-            <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>
+          <Box mb={1}>
+            <Typography variant="caption" color="text.secondary" display="block" fontWeight={600} mb={0.8}>
               Skills you'll gain
             </Typography>
-            <Stack direction="row" flexWrap="wrap" gap={0.5}>
+            <Stack direction="row" flexWrap="wrap" gap={0.8}>
               {society.skills.map(s => (
-                <Chip key={s} label={s} size="small" variant="outlined" color="secondary" />
+                <Chip key={s} label={s} size="small" variant="outlined" color="secondary" sx={{ py: 0.2 }} />
               ))}
             </Stack>
-          </>
+          </Box>
         )}
 
         {/* Expandable details */}
         <Collapse in={expanded} timeout="auto" unmountOnExit>
-          <Divider sx={{ my: 1.5 }} />
+          <Divider sx={{ my: 2 }} />
 
           {/* ExCom roster */}
           {society.excom && (
-            <>
-              <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>
+            <Box mb={1.5}>
+              <Typography variant="caption" color="text.secondary" display="block" fontWeight={600} mb={0.8}>
                 Committee Members
               </Typography>
               <List dense disablePadding sx={{ mb: 1 }}>
                 {society.excom.map(m => (
-                  <ListItem key={m.name} disablePadding sx={{ py: 0.25 }}>
-                    <ListItemIcon sx={{ minWidth: 28 }}>
-                      <Avatar sx={{ width: 20, height: 20, fontSize: 10, bgcolor: society.color }}>
+                  <ListItem key={m.name} disablePadding sx={{ py: 0.5 }}>
+                    <ListItemIcon sx={{ minWidth: 32 }}>
+                      <Avatar sx={{ width: 22, height: 22, fontSize: 10, bgcolor: society.color }}>
                         {m.initials}
                       </Avatar>
                     </ListItemIcon>
                     <ListItemText
                       primary={m.name}
                       secondary={m.role}
-                      primaryTypographyProps={{ variant: 'body2' }}
+                      primaryTypographyProps={{ variant: 'body2', fontWeight: 600 }}
                       secondaryTypographyProps={{ variant: 'caption' }}
                     />
                   </ListItem>
                 ))}
               </List>
-            </>
+            </Box>
           )}
 
           {/* Past events */}
           {society.pastEvents && (
-            <>
-              <Typography variant="caption" color="text.secondary" display="block" mb={0.5}>
+            <Box>
+              <Typography variant="caption" color="text.secondary" display="block" fontWeight={600} mb={0.8}>
                 Past Events
               </Typography>
               <List dense disablePadding>
                 {society.pastEvents.map(ev => (
-                  <ListItem key={ev} disablePadding sx={{ py: 0.1 }}>
-                    <ListItemIcon sx={{ minWidth: 24 }}>
+                  <ListItem key={ev} disablePadding sx={{ py: 0.3 }}>
+                    <ListItemIcon sx={{ minWidth: 28 }}>
                       <CheckCircleOutlineIcon fontSize="small" color="success" />
                     </ListItemIcon>
                     <ListItemText primary={ev} primaryTypographyProps={{ variant: 'body2' }} />
                   </ListItem>
                 ))}
               </List>
-            </>
+            </Box>
           )}
         </Collapse>
       </CardContent>
 
-      <CardActions sx={{ justifyContent: 'space-between', px: 2, pb: 1.5 }}>
+      <CardActions sx={{ justifyContent: 'space-between', px: 2.5, pb: 2.5, pt: 1 }}>
         <Button
           id={`expand-society-${society.id}`}
           size="small"
           endIcon={expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
           onClick={() => setExpanded(prev => !prev)}
+          sx={{ textTransform: 'none', fontWeight: 600 }}
         >
           {expanded ? 'Show Less' : 'View Details'}
         </Button>
@@ -167,6 +174,7 @@ function SocietyCard({ society, onJoin, joined }) {
           variant="contained"
           disabled={joined}
           onClick={() => onJoin(society.id)}
+          sx={{ px: 2, py: 0.8, fontWeight: 700, textTransform: 'none', borderRadius: 2 }}
         >
           {joined ? 'Applied ✓' : 'Apply to Join'}
         </Button>
@@ -245,24 +253,24 @@ export default function SocietyDiscovery() {
 
 
   return (
-    <Box>
+    <Box sx={{ pb: 4 }}>
       {/* Page Header */}
-      <Typography variant="h5" fontWeight="bold" gutterBottom>
+      <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: -0.5 }} gutterBottom>
         Society Discovery
       </Typography>
-      <Typography variant="body2" color="text.secondary" mb={3}>
+      <Typography variant="body2" color="text.secondary" mb={3.5}>
         Explore all campus organisations — find your community, build your skills.
       </Typography>
 
       {/* Search & Category Filter */}
-      <Stack direction="row" spacing={2} mb={3} flexWrap="wrap" alignItems="center">
+      <Stack direction="row" spacing={2.5} mb={4} flexWrap="wrap" alignItems="center">
         <TextField
           id="society-search"
           placeholder="Search societies…"
           value={search}
           onChange={e => setSearch(e.target.value)}
           size="small"
-          sx={{ flex: '1 1 200px' }}
+          sx={{ flex: '1 1 240px' }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
@@ -271,7 +279,7 @@ export default function SocietyDiscovery() {
             ),
           }}
         />
-        <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center">
+        <Stack direction="row" spacing={1.2} flexWrap="wrap" alignItems="center">
           {CATEGORIES.map(cat => (
             <Chip
               key={cat}
@@ -281,64 +289,91 @@ export default function SocietyDiscovery() {
               color={category === cat ? 'primary' : 'default'}
               variant={category === cat ? 'filled' : 'outlined'}
               clickable
+              sx={{ px: 1, py: 0.5, fontWeight: 600 }}
             />
           ))}
         </Stack>
       </Stack>
 
-      {/* ── WIE Mentorship Spotlight ─────────────────────────────────────── */}
+      {/* ── WIE Mentorship Spotlight Box with generous padding ───────────── */}
       {showWIE && (
-      <Paper
-        variant="outlined"
-        sx={{ p: 2.5, mb: 4, borderColor: 'secondary.main', borderWidth: 2 }}
-      >
-        <Stack direction="row" alignItems="center" spacing={1} mb={1.5}>
-          <Chip label="WIE Spotlight" color="secondary" size="small" />
-          <Typography variant="subtitle1" fontWeight="bold">
-            Mentorship & Inclusivity
+        <Paper
+          variant="outlined"
+          sx={{
+            p: { xs: 3, sm: 3.5 },
+            mb: 4.5,
+            borderColor: 'secondary.main',
+            borderWidth: 2,
+            borderRadius: 3,
+            bgcolor: 'rgba(123, 31, 162, 0.04)'
+          }}
+        >
+          <Stack direction="row" alignItems="center" spacing={1.5} mb={2}>
+            <Chip label="WIE Spotlight" color="secondary" size="small" sx={{ fontWeight: 700, px: 0.5 }} />
+            <Typography variant="h6" fontWeight={700}>
+              Mentorship & Inclusivity
+            </Typography>
+          </Stack>
+          <Typography variant="body2" color="text.secondary" mb={3}>
+            Connect with female student leaders, alumnae, and faculty mentors for structured guidance and career support.
           </Typography>
-        </Stack>
-        <Typography variant="body2" color="text.secondary" mb={2}>
-          Connect with female student leaders, alumnae, and faculty mentors for structured
-          guidance and career support.
-        </Typography>
-        <Grid container spacing={2} alignItems="flex-start">
-          {mentorsList.map(mentor => (
-            <Grid item xs={12} sm={4} key={mentor.name}>
-              <Stack direction="row" alignItems="flex-start" spacing={1.5}>
-                <Avatar sx={{ bgcolor: 'secondary.main', width: 44, height: 44, flexShrink: 0 }}>
-                  {mentor.initials}
-                </Avatar>
-                <Box flex={1} minWidth={0}>
-                  <Typography variant="body2" fontWeight="bold" noWrap>{mentor.name}</Typography>
-                  <Typography variant="caption" color="text.secondary" display="block">
-                    {mentor.role}
-                  </Typography>
-                  <Stack direction="row" flexWrap="wrap" gap={0.5} mt={0.5}>
-                    {mentor.tags.map(t => (
-                      <Chip key={t} label={t} size="small" variant="outlined" color="secondary" />
-                    ))}
-                  </Stack>
-                </Box>
-              </Stack>
-              <Box mt={1}>
-                <Button
-                  id={`contact-mentor-${mentor.initials}`}
-                  size="small"
+          
+          <Grid container spacing={3} alignItems="stretch">
+            {mentorsList.map(mentor => (
+              <Grid item xs={12} sm={6} md={4} key={mentor.name}>
+                <Paper
                   variant="outlined"
-                  color="secondary"
+                  sx={{
+                    p: 2.5,
+                    height: '100%',
+                    borderRadius: 2.5,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justify: 'space-between',
+                    bgcolor: 'background.paper',
+                    borderColor: 'rgba(255, 255, 255, 0.1)',
+                    boxShadow: '0 4px 14px rgba(0,0,0,0.1)'
+                  }}
                 >
-                  Contact
-                </Button>
-              </Box>
-            </Grid>
-          ))}
-        </Grid>
-      </Paper>
+                  <Box>
+                    <Stack direction="row" alignItems="flex-start" spacing={2} mb={1.5}>
+                      <Avatar sx={{ bgcolor: 'secondary.main', width: 48, height: 48, flexShrink: 0, fontWeight: 700 }}>
+                        {mentor.initials}
+                      </Avatar>
+                      <Box flex={1} minWidth={0}>
+                        <Typography variant="subtitle2" fontWeight={700} noWrap>{mentor.name}</Typography>
+                        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.3, lineHeight: 1.3 }}>
+                          {mentor.role}
+                        </Typography>
+                      </Box>
+                    </Stack>
+
+                    <Stack direction="row" flexWrap="wrap" gap={0.8} mt={1} mb={2}>
+                      {mentor.tags.map(t => (
+                        <Chip key={t} label={t} size="small" variant="outlined" color="secondary" sx={{ fontSize: '0.72rem', py: 0.2 }} />
+                      ))}
+                    </Stack>
+                  </Box>
+
+                  <Button
+                    id={`contact-mentor-${mentor.initials}`}
+                    size="small"
+                    variant="outlined"
+                    color="secondary"
+                    fullWidth
+                    sx={{ textTransform: 'none', fontWeight: 700, py: 0.8, borderRadius: 2 }}
+                  >
+                    Contact Mentor
+                  </Button>
+                </Paper>
+              </Grid>
+            ))}
+          </Grid>
+        </Paper>
       )}
 
       {/* ── Society Grid ─────────────────────────────────────────────────── */}
-      <Typography variant="subtitle2" color="text.secondary" mb={2}>
+      <Typography variant="subtitle2" color="text.secondary" mb={2.5} fontWeight={600}>
         Showing {filtered.length} of {societiesList.length} societies
       </Typography>
 
@@ -351,7 +386,7 @@ export default function SocietyDiscovery() {
             md: 'repeat(3, 1fr)',
             lg: 'repeat(4, 1fr)',
           },
-          gap: 3,
+          gap: 3.5,
         }}
       >
         {filtered.length === 0 && (
